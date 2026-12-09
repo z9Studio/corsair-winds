@@ -32,13 +32,14 @@ enum WorldMapMarkers {
             container.addChild(outerRing)
         }
 
+        let (dotFill, glintFill) = portDotPalette(isPirate: portState.isPirateHeld, isCurrent: isCurrent, isQuestTarget: isQuestTarget)
         let dot = SKShapeNode(circleOfRadius: dotRadius)
-        dot.fillColor = NSColor(red: 0.80, green: 0.12, blue: 0.10, alpha: 1)
-        dot.strokeColor = NSColor(red: 0.14, green: 0.06, blue: 0.03, alpha: 0.96)
-        dot.lineWidth = 1.8
+        dot.fillColor = dotFill
+        dot.strokeColor = NSColor(red: 0.10, green: 0.06, blue: 0.03, alpha: 0.96)
+        dot.lineWidth = 1.9
         dot.zPosition = 2
-        let glint = SKShapeNode(circleOfRadius: dotRadius * 0.32)
-        glint.fillColor = NSColor(red: 1.0, green: 0.52, blue: 0.45, alpha: 0.55)
+        let glint = SKShapeNode(circleOfRadius: dotRadius * 0.34)
+        glint.fillColor = glintFill
         glint.strokeColor = .clear
         glint.position = CGPoint(x: -dotRadius * 0.22, y: dotRadius * 0.22)
         dot.addChild(glint)
@@ -48,9 +49,9 @@ enum WorldMapMarkers {
         if portState.isPirateHeld {
             container.addChild(makeRingBadge(
                 radius: 13, yOffset: 12,
-                fill: isQuestTarget ? NSColor(red: 0.62, green: 0.14, blue: 0.08, alpha: 0.54) : NSColor(red: 0.06, green: 0.46, blue: 0.22, alpha: 0.42),
-                stroke: isQuestTarget ? NSColor(red: 1.0, green: 0.84, blue: 0.30, alpha: 0.98) : NSColor(red: 0.18, green: 0.86, blue: 0.42, alpha: 0.98),
-                lineWidth: 2.6, text: isQuestTarget ? "!" : "?", fontSize: 20, textColor: .white
+                fill: NSColor(red: 0.58, green: 0.08, blue: 0.08, alpha: 0.62),
+                stroke: isQuestTarget ? NSColor(red: 1.0, green: 0.84, blue: 0.30, alpha: 0.98) : NSColor(red: 1.0, green: 0.34, blue: 0.28, alpha: 0.98),
+                lineWidth: 2.6, text: isQuestTarget ? "!" : "☠", fontSize: isQuestTarget ? 20 : 16, textColor: .white
             ))
         } else if isQuestTarget || portState.activeEvent != .none {
             container.addChild(makeRingBadge(
@@ -138,6 +139,12 @@ enum WorldMapMarkers {
         pill.addChild(tag)
         root.addChild(pill)
         return root
+    }
+
+    private static func portDotPalette(isPirate: Bool, isCurrent: Bool, isQuestTarget: Bool) -> (NSColor, NSColor) {
+        if isPirate { return (NSColor(red: 0.86, green: 0.14, blue: 0.12, alpha: 1), NSColor(red: 1.0, green: 0.56, blue: 0.50, alpha: 0.65)) }
+        if isCurrent || isQuestTarget { return (NSColor(red: 0.98, green: 0.78, blue: 0.20, alpha: 1), NSColor(red: 1.0, green: 0.96, blue: 0.78, alpha: 0.78)) }
+        return (NSColor(red: 0.14, green: 0.76, blue: 0.45, alpha: 1), NSColor(red: 0.72, green: 1.0, blue: 0.84, alpha: 0.70))
     }
 
     private static func makeRingBadge(

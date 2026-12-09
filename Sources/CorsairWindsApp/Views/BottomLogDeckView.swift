@@ -77,8 +77,9 @@ public struct BottomLogDeckView: View {
                         .lineLimit(1)
 
                     ForEach(Array(visibleEntries.enumerated()), id: \.element.id) { idx, entry in
+                        let sep = (entry.title.hasSuffix("!") || entry.title.hasSuffix("?")) ? "" : ":"
                         HStack(spacing: 6) {
-                            Text("• \(entry.title):")
+                            Text("• \(entry.title)\(sep)")
                                 .font(MaritimeTheme.bodyFont(12.5, weight: .bold))
                                 .foregroundStyle(entry.category == .contraband ? MaritimeTheme.inkCrimson : MaritimeTheme.inkDark)
                                 .lineLimit(1)

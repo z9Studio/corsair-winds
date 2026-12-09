@@ -209,6 +209,7 @@ public struct NewGameView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(isLocked ? "Locked Custom Captain" : profile.name)
+        .help(isLocked ? "Complete any Story Mode campaign to unlock the Custom Captain (always unlocked in Free Trade)." : profile.name)
         .onHover { hovering in
             guard !isLocked else { return }
             if hovering {

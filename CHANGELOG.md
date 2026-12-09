@@ -14,6 +14,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [0.9.1] - 2026-12-09 — *Sea Chart Readability & Polish Patch*
+
+### Changed
+- **Color-Coded Sea Chart Port Markers:** Safe trading ports now render with **Sea Emerald** pins, active docked / quest-target ports with **Bright Gold** pins, and hostile pirate fortresses exclusively with **Crimson Red** pins and red **`☠`** (or gold-rimmed **`!`**) fortress badges.
+- **Dynamic Flagship Sidebar Icon:** The `SHIP` button in the Captain's Sidebar now automatically reflects your current upgraded hull class instead of always showing a Sloop.
+- **Custom Captain Unlock Tooltip:** Added clear hover guidance explaining how to unlock the Custom Captain in Story Mode.
+
+### Fixed
+- **Shipyard Trade-In & Error Feedback:** Included excess cannon refund credit in the Shipyard's displayed net ship price to match `ShipyardEngine.buyOfferedShip`, and prevented success coin SFX / dialogue from playing when Shipyard, Bank, Moneylender, Warehouse, or Ordnance transactions fail validation.
+- **Captain's Log Punctuation:** Removed duplicate `!:` punctuation on log titles already ending in `!` or `?`.
+- **Save-File Forward Compatibility:** Added resilient `decodeIfPresent` decoding to `StoryProgressState` so saved campaigns load cleanly across future updates.
+- **Combat Escape Cleanup:** Removed unreachable victory-fanfare check in the `FLEE` resolution reveal path.
+
+---
+
 ## [0.9.0] - 2026-12-09 — *Golden Caribbean Public Beta*
 
 ### Added
@@ -35,5 +50,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Automated CI/CD & Universal macOS Packaging:**
   - GitHub Actions `CI` workflow (`macos-15`, Swift 6 build, `verify_limits.sh`, and 22-test suite) and tag-driven `Release` workflow publishing Universal (`arm64` + `x86_64`) `.dmg`, `.zip`, and `SHA256SUMS.txt` artifacts.
 
-[Unreleased]: https://github.com/z9Studio/corsair-winds/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/z9Studio/corsair-winds/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/z9Studio/corsair-winds/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/z9Studio/corsair-winds/releases/tag/v0.9.0

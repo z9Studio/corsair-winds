@@ -63,7 +63,7 @@ public struct CaptainSidebarView: View {
                 sidebarScrollRow(tab: .log, title: "LOG", iconArt: "ui_scroll_banner")
                 sidebarScrollRow(tab: .items, title: "ITEMS", iconArt: "item_relic")
                 sidebarScrollRow(tab: .cargo, title: "CARGO", iconArt: "item_smuggler_crate")
-                sidebarScrollRow(tab: .ship, title: "SHIP", iconArt: "ship_sloop")
+                sidebarScrollRow(tab: .ship, title: "SHIP", iconArt: state.ship.shipClass.artKey)
             }
             .padding(.horizontal, 11)
             .padding(.vertical, 12)

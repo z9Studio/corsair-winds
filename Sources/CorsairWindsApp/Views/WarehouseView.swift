@@ -72,10 +72,10 @@ public struct WarehouseView: View {
                     Button {
                         controller.mutateState { s, _ in
                             try FinanceEngine.buyWarehouse(state: &s)
+                            SoundEngine.shared.play(.coinTrade)
+                            speech = "Here are the iron keys to your new \(portName) Warehouse, Captain! Stack cheap goods here until prices soar."
                             return nil
                         }
-                        SoundEngine.shared.play(.coinTrade)
-                        speech = "Here are the iron keys to your new \(portName) Warehouse, Captain! Stack cheap goods here until prices soar."
                     } label: {
                         Text("Buy Warehouse (\(WarehouseState.purchasePrice.goldFormatted)g)").frame(width: 270)
                     }

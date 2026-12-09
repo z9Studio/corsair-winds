@@ -189,6 +189,18 @@ public struct StoryProgressState: Codable, Sendable, Equatable {
         self.seenEncounterIDs = seenEncounterIDs
     }
 
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        crownScore = try c.decodeIfPresent(Int.self, forKey: .crownScore) ?? 0
+        merchantScore = try c.decodeIfPresent(Int.self, forKey: .merchantScore) ?? 0
+        corsairScore = try c.decodeIfPresent(Int.self, forKey: .corsairScore) ?? 0
+        chosenOptionIDs = try c.decodeIfPresent([String].self, forKey: .chosenOptionIDs) ?? []
+        chronicleEntries = try c.decodeIfPresent([String].self, forKey: .chronicleEntries) ?? []
+        pendingScene = try c.decodeIfPresent(StoryScene.self, forKey: .pendingScene)
+        nemesisDefeats = try c.decodeIfPresent(Int.self, forKey: .nemesisDefeats) ?? 0
+        seenEncounterIDs = try c.decodeIfPresent(Set<String>.self, forKey: .seenEncounterIDs) ?? []
+    }
+
     public func dominantAlignment(default fallback: StoryAlignment = .merchant) -> StoryAlignment {
         let maxVal = max(crownScore, max(merchantScore, corsairScore))
         guard maxVal > 0 else { return fallback }

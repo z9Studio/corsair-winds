@@ -70,7 +70,7 @@ public struct TitleView: View {
             .padding(.horizontal, 40)
         }
         .overlay(alignment: .bottomTrailing) {
-            Text("v0.9.0 • z9Studio")
+            Text("v0.9.1 • z9Studio")
                 .font(MaritimeTheme.numberFont(11.5, weight: .bold))
                 .foregroundStyle(MaritimeTheme.parchmentLight.opacity(0.75))
                 .shadow(color: .black.opacity(0.8), radius: 2, y: 1)

@@ -74,10 +74,10 @@ public struct ShipyardView: View {
                     Button {
                         controller.mutateState { s, _ in
                             let paid = try ShipyardEngine.repairHull(state: &s)
+                            SoundEngine.shared.play(.coinTrade)
                             dialogue = "Fresh oak planking and hot pitch! Your hull stands good as new for \(paid.goldFormatted) Gold."
                             return nil
                         }
-                        SoundEngine.shared.play(.coinTrade)
                     } label: {
                         Text(repairCost > 0 ? "Repair Ship (\(repairCost.goldFormatted)g)" : "Hull Fully Repaired")
                             .frame(width: 280)
@@ -119,7 +119,8 @@ public struct ShipyardView: View {
 
     private var buyShipTwoBox: some View {
         let offer = state.currentPort?.shipyardOffer
-        let tradeIn = ShipyardEngine.tradeInValue(for: state.ship)
+        let excessCannons = offer.map { max(0, state.ship.cannons - $0.shipClass.maxGuns) } ?? 0
+        let tradeIn = ShipyardEngine.tradeInValue(for: state.ship) + excessCannons * PlayerShip.cannonSellPrice
         let netCost = max(0, (offer?.price ?? 0) - tradeIn)
 
         return VStack(spacing: 14) {
@@ -158,11 +159,11 @@ public struct ShipyardView: View {
                         Button {
                             controller.mutateState { s, _ in
                                 let paid = try ShipyardEngine.buyOfferedShip(state: &s)
+                                SoundEngine.shared.play(.coinTrade)
                                 screen = .hub
                                 dialogue = "She's yours, Captain! May your new \(offer.shipClass.displayName) rule the trade winds (\(paid.goldFormatted)g paid)."
                                 return nil
                             }
-                            SoundEngine.shared.play(.coinTrade)
                         } label: {
                             Text("Buy This Ship").frame(width: 220)
                         }

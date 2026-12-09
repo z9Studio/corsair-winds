@@ -103,11 +103,11 @@ public struct FinanceView: View {
                         guard depositAmt > 0 else { return }
                         controller.mutateState { s, _ in
                             try FinanceEngine.deposit(amount: depositAmt, state: &s)
+                            SoundEngine.shared.play(.coinTrade)
+                            amount = 0
+                            dialogue = "Locked safely behind iron bars! \(depositAmt.goldFormatted) Gold entered into your vault ledger, untouched by pirates or storms."
                             return nil
                         }
-                        SoundEngine.shared.play(.coinTrade)
-                        amount = 0
-                        dialogue = "Locked safely behind iron bars! \(depositAmt.goldFormatted) Gold entered into your vault ledger, untouched by pirates or storms."
                     }
 
                     wideActionButton("Withdraw Gold", variant: .skyBlue, disabled: state.bankBalance == 0) {
@@ -115,11 +115,11 @@ public struct FinanceView: View {
                         guard pullAmt > 0 else { return }
                         controller.mutateState { s, _ in
                             try FinanceEngine.withdraw(amount: pullAmt, state: &s)
+                            SoundEngine.shared.play(.coinTrade)
+                            amount = 0
+                            dialogue = "Counted to the last crown—\(pullAmt.goldFormatted) Gold returned to your sea chest, Captain."
                             return nil
                         }
-                        SoundEngine.shared.play(.coinTrade)
-                        amount = 0
-                        dialogue = "Counted to the last crown—\(pullAmt.goldFormatted) Gold returned to your sea chest, Captain."
                     }
                 } else {
                     let maxBorrow = FinanceEngine.maxAdditionalLoan(for: state)
@@ -130,11 +130,11 @@ public struct FinanceView: View {
                         guard loanAmt > 0 else { return }
                         controller.mutateState { s, _ in
                             try FinanceEngine.borrow(amount: loanAmt, state: &s)
+                            SoundEngine.shared.play(.coinTrade)
+                            amount = 0
+                            dialogue = "Sign right beside the wax seal, Captain! \(loanAmt.goldFormatted) Gold is yours—just don't forget my monthly interest..."
                             return nil
                         }
-                        SoundEngine.shared.play(.coinTrade)
-                        amount = 0
-                        dialogue = "Sign right beside the wax seal, Captain! \(loanAmt.goldFormatted) Gold is yours—just don't forget my monthly interest..."
                     }
 
                     wideActionButton("Repay Debt", variant: .skyBlue, disabled: payable == 0) {
@@ -142,11 +142,11 @@ public struct FinanceView: View {
                         guard payAmt > 0 else { return }
                         controller.mutateState { s, _ in
                             try FinanceEngine.repay(amount: payAmt, state: &s)
+                            SoundEngine.shared.play(.coinTrade)
+                            amount = 0
+                            dialogue = "A captain who honors their notes! \(payAmt.goldFormatted) Gold struck from your debt ledger."
                             return nil
                         }
-                        SoundEngine.shared.play(.coinTrade)
-                        amount = 0
-                        dialogue = "A captain who honors their notes! \(payAmt.goldFormatted) Gold struck from your debt ledger."
                     }
                 }
 

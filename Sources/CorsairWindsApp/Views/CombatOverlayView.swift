@@ -168,10 +168,7 @@ public struct CombatOverlayView: View {
             settleTask = Task { @MainActor in
                 try? await Task.sleep(nanoseconds: 150_000_000)
                 guard !Task.isCancelled else { return }
-                if activeCombat.playerWon {
-                SoundEngine.shared.play(.victoryFanfare)
-            }
-            withAnimation(.easeOut(duration: 0.22)) { showResolutionCard = true }
+                withAnimation(.easeOut(duration: 0.22)) { showResolutionCard = true }
             }
             return
         }

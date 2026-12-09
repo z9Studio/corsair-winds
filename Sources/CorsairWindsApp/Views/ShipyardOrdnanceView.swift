@@ -131,11 +131,12 @@ struct ShipyardOrdnanceView: View {
                     }
                 }
             }
+            SoundEngine.shared.play(boughtItems > 0 ? .coinTrade : .errorBuzz)
             return boughtItems > 0
                 ? "Loaded \(boughtItems) ordnance item(s) aboard \(s.ship.name)."
                 : "Not enough gold, gunports, or free cargo space (each cannon takes 5 slots)."
         }
-        SoundEngine.shared.play(.coinTrade); cannonQty = 0; ammoQty = [:]
+        cannonQty = 0; ammoQty = [:]
     }
 
     private func executeCannonSell() {
@@ -143,8 +144,9 @@ struct ShipyardOrdnanceView: View {
         guard count > 0 else { return }
         controller.mutateState { s, _ in
             for _ in 0..<count { try ShipyardEngine.sellCannon(state: &s) }
+            SoundEngine.shared.play(.coinTrade)
             return "Sold \(count) cannon(s) back to the foundry."
         }
-        SoundEngine.shared.play(.coinTrade); cannonQty = 0; ammoQty = [:]
+        cannonQty = 0; ammoQty = [:]
     }
 }
