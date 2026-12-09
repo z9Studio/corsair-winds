@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to **Corsair Winds: Golden Caribbean** will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+---
+
+## [Unreleased]
+
+### Planned for 1.0.0
+- Expanded custom ship figureheads, localized sea-weather shaders, and additional late-game legendary bounty contracts.
+- Optional Apple Developer ID notarization & Stapler pipeline when signing certificates are configured.
+
+---
+
+## [0.9.0] - 2026-12-09 — *Golden Caribbean Public Beta*
+
+### Added
+- **48-Chapter Branching Campaign (*The Shattered Compass Conspiracy*):**
+  - Six playable captains (**Rowan Vance**, **Clara MacLeod**, **Mateo Valdes**, **Amara Solis**, **Bastian Moreau**, and unlockable **Custom Captain**), each featuring an original 8-chapter, 3-act narrative against **The Obsidian Syndicate**.
+  - Six named **Arch-Nemesis Flagships** (*The Iron Vulture*, *Sovereign Debt*, *La Corona Negra*, *Crimson Shackles*, *Le Sang Royal*, and *Leviathan's Wake*) with mid-voyage speaking-trumpet hails and multi-ship boss battles.
+  - **Two-Box Wood & Parchment Portrait Theater:** Character-by-character typewriter dialogue (`TypewriterDialogueView`) with zero word-wrap reflow, covert Waterfront Tavern informant contacts, and 4 dynamic **Mid-Voyage Harbor Intrigues**.
+  - **3-Way Alignment System & 18 Literary Epilogues:** **Crown Envoy** (`-25%` harbor dues, `+10%` charter gold), **Merchant Sovereign** (`+15%` bank APY, `+3%` market sell margin), and **Corsair Lord** (`+15%` combat bounties, `-20%` customs risk), culminating in 18 distinct campaign endings and full 20-port Free Trade continuation.
+- **20 Historical Caribbean Ports & Dynamic Maritime Economy:**
+  - Seven interactive establishments per major harbor (*Marketplace*, *Shipyard & Ordnance Foundry*, *Colonial Bank*, *Moneylender*, *Warehouse*, *Waterfront Tavern*, and *Governor's Residency*) with hover-illuminated plaques and parabolic curved scroll banners.
+  - Ten tiered commodities (*Fish*, *Cotton*, *Timber*, *Cocoa*, *Sugar*, *Arms*, *Textiles*, *Tobacco*, *Wine*, and *Gems*) with live supply-and-demand shifts, regional harbor events, contraband inspections, and `250`-crate stone warehouses.
+- **Curved Open-Water Sea Lanes & Real-Time Naval Broadsides:**
+  - Non-linear Caribbean passage routing (`SeaRoutePlanner`) with `Space` (`1x`/`2x`) compass speed control, quest target beacons, and pirate fortress markers.
+  - Seven flagship classes (*Sloop*, *Schooner*, *Brigantine*, *Barque*, *Galleon*, *Frigate*, *Man-O-War*) enforcing the `1 Cannon = 5 Cargo Slots` strategic tradeoff and 4-stage progressive battle wear.
+  - Explicit target lock, individual brass cannon reload silhouettes, right-edge vertical curled parchment hull gauge, `FLEE` maneuver under fire, parabolic **Fire Pots**, **Chain Shot** rigging slow, **Sun-Idol Bombs**, and 2-stage capsizing ship-sinking animations.
+- **Bespoke Art & Procedural Audio Engine:**
+  - 62 custom Golden Age oil-painted harbor scenes, ship cutouts, captain/NPC portraits, and parchment chrome textures (`CorsairWindsMedia`).
+  - Live 6-voice General MIDI Caribbean orchestral scores (`MusicEngine`) plus real-time PCM foley synthesis (`SoundEngine`) including double-strike bronze harbor watch bells.
+- **Automated CI/CD & Universal macOS Packaging:**
+  - GitHub Actions `CI` workflow (`macos-15`, Swift 6 build, `verify_limits.sh`, and 22-test suite) and tag-driven `Release` workflow publishing Universal (`arm64` + `x86_64`) `.dmg`, `.zip`, and `SHA256SUMS.txt` artifacts.
+
+[Unreleased]: https://github.com/z9Studio/corsair-winds/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/z9Studio/corsair-winds/releases/tag/v0.9.0

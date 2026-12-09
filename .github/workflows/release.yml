@@ -1,0 +1,88 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without 'v' prefix (e.g. 0.9.0)"
+        required: true
+        default: "0.9.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release-macos:
+    name: Package & Publish macOS Universal Release
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version & tag metadata
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            RAW_VER="${{ inputs.version }}"
+            TAG_NAME="v${RAW_VER#v}"
+          else
+            TAG_NAME="${GITHUB_REF_NAME}"
+            RAW_VER="${TAG_NAME#v}"
+          fi
+          echo "version=${RAW_VER}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG_NAME}" >> "$GITHUB_OUTPUT"
+          echo "build_number=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify code limits & run full test suite
+        run: |
+          ./scripts/verify_limits.sh
+          swift test --parallel
+
+      - name: Build Universal macOS App, DMG & ZIP
+        env:
+          APP_VERSION: ${{ steps.meta.outputs.version }}
+          BUILD_NUMBER: ${{ steps.meta.outputs.build_number }}
+          UNIVERSAL_BUILD: "1"
+          PACKAGE_RELEASE: "1"
+        run: ./scripts/bundle_app.sh
+
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          python3 - "${{ steps.meta.outputs.version }}" << 'PY' > dist/RELEASE_NOTES.md
+          import pathlib, re, sys
+
+          ver = sys.argv[1]
+          short_ver = re.sub(r"\.0$", "", ver)
+          changelog = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8") if pathlib.Path("CHANGELOG.md").exists() else ""
+          pattern = rf"^## \[(?:v)?(?:{re.escape(ver)}|{re.escape(short_ver)})\][^\n]*\n(.*?)(?=^## \[|\Z)"
+          m = re.search(pattern, changelog, flags=re.MULTILINE | re.DOTALL)
+          body = m.group(1).strip() if m else f"Release v{ver} of **Corsair Winds: Golden Caribbean** for macOS."
+
+          print(body)
+          print("\n---\n### Installation (macOS 14+ Apple Silicon & Intel)")
+          print(f"1. Download **`CorsairWinds-v{ver}-macOS-universal.dmg`** (or `.zip`) below.")
+          print("2. Drag **`CorsairWinds.app`** into **`/Applications`**.")
+          print("3. *(First launch — unsigned open-source build)* Clear Gatekeeper quarantine in Terminal:")
+          print("   ```bash\n   xattr -cr /Applications/CorsairWinds.app && open /Applications/CorsairWinds.app\n   ```")
+          PY
+          cat dist/RELEASE_NOTES.md
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: "Corsair Winds: Golden Caribbean ${{ steps.meta.outputs.tag }}"
+          body_path: dist/RELEASE_NOTES.md
+          prerelease: ${{ startsWith(steps.meta.outputs.version, '0.') }}
+          files: |
+            dist/CorsairWinds-v${{ steps.meta.outputs.version }}-macOS-universal.dmg
+            dist/CorsairWinds-v${{ steps.meta.outputs.version }}-macOS-universal.zip
+            dist/SHA256SUMS.txt
