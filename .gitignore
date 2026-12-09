@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+.swiftpm/
+build/
+dist/
+*.app/
+*.dmg
+*.icns
+raw_art/
+.vscode/
+.idea/

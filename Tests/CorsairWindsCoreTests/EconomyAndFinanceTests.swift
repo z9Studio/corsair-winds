@@ -1,0 +1,78 @@
+import Testing
+@testable import CorsairWindsCore
+
+@Suite("Economy & Finance")
+struct EconomyAndFinanceTests {
+    @Test("Dynamic supply and demand shifts prices on buy and sell")
+    func dynamicSupplyAndDemand() throws {
+        var state = GameEngine.newGame(mode: .freeTrade, difficulty: .standard, captainID: .rowan, seed: 42)
+        state.gold = 500_000
+        let startPrice = try #require(state.currentPort?.market[.sugar]?.price)
+
+        _ = try EconomyEngine.buy(commodity: .sugar, quantity: 40, state: &state)
+        let afterBuyPrice = try #require(state.currentPort?.market[.sugar]?.price)
+        #expect(afterBuyPrice >= startPrice)
+
+        _ = try EconomyEngine.sell(commodity: .sugar, quantity: 40, state: &state)
+        let afterSellPrice = try #require(state.currentPort?.market[.sugar]?.price)
+        #expect(afterSellPrice <= afterBuyPrice)
+    }
+
+    @Test("Bank yield and moneylender rates respect captain relics and 2x net worth cap")
+    func bankAndMoneylenderRatesWithRelics() throws {
+        var clara = GameEngine.newGame(mode: .story, difficulty: .standard, captainID: .clara, seed: 7)
+        clara.gold = 100_000
+        try FinanceEngine.deposit(amount: 60_000, state: &clara)
+        #expect(abs(FinanceEngine.annualBankRate(for: clara) - 0.12) < 0.001)
+        clara.ownedItems.insert(.merchantsSeal)
+        #expect(abs(FinanceEngine.annualBankRate(for: clara) - 0.18) < 0.001)
+
+        var mateo = GameEngine.newGame(mode: .story, difficulty: .standard, captainID: .mateo, seed: 8)
+        #expect(abs(FinanceEngine.monthlyLoanRate(for: mateo) - 0.05) < 0.001)
+        let limit = FinanceEngine.maxAdditionalLoan(for: mateo)
+        try FinanceEngine.borrow(amount: limit, state: &mateo)
+        #expect(mateo.debt == limit)
+        #expect(throws: FinanceError.loanLimitExceeded) {
+            try FinanceEngine.borrow(amount: 100, state: &mateo)
+        }
+    }
+
+    @Test("Monthly upkeep and warehouse storage fee deduct funds cleanly")
+    func monthlyUpkeepAndWarehouse() throws {
+        var state = GameEngine.newGame(mode: .freeTrade, difficulty: .standard, captainID: .amara, seed: 11)
+        state.gold = 50_000
+        state.debt = 0
+        try FinanceEngine.buyWarehouse(state: &state)
+        state.ship.cargo[.sugar] = 30
+        try FinanceEngine.storeInWarehouse(commodity: .sugar, quantity: 30, state: &state)
+        #expect(state.warehouse.quantity(of: .sugar, in: state.currentPortID) == 30)
+
+        let beforeGold = state.gold
+        var rng = SeededRandom(seed: 12)
+        let notes = FinanceEngine.applyMonthlySettlement(state: &state, rng: &rng)
+        #expect(!notes.isEmpty)
+        #expect(state.gold < beforeGold)
+
+        try FinanceEngine.retrieveFromWarehouse(commodity: .sugar, quantity: 10, state: &state)
+        #expect(state.ship.quantity(of: .sugar) == 10)
+    }
+
+    @Test("Customs confiscates contraband at banned ports")
+    func customsConfiscation() {
+        var state = GameEngine.newGame(mode: .freeTrade, difficulty: .standard, captainID: .rowan, seed: 99)
+        state.ports[state.currentPortID]?.market[.wine]?.isContraband = true
+        state.ship.cargo[.wine] = 20
+        state.gold = 10_000
+
+        var seizedCount = 0
+        for trial in 1...80 {
+            var copy = state
+            var rng = SeededRandom(seed: UInt64(trial * 31))
+            if EconomyEngine.runCustomsInspection(state: &copy, rng: &rng) != nil {
+                seizedCount += 1
+                #expect(copy.ship.quantity(of: .wine) == 0)
+            }
+        }
+        #expect(seizedCount > 5)
+    }
+}
