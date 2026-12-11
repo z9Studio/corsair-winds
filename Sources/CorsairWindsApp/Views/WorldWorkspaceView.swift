@@ -28,6 +28,7 @@ public struct WorldWorkspaceView: View {
 
                     if let drawerTab = controller.activeDrawerTab {
                         CaptainDrawerModalView(controller: controller, state: state, tab: drawerTab)
+                            .frame(maxWidth: 660, maxHeight: 460)
                             .padding(.bottom, 98)
                             .transition(.opacity.combined(with: .scale(scale: 0.97)))
                     }

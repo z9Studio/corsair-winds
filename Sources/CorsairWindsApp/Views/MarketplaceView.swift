@@ -44,9 +44,9 @@ public struct MarketplaceView: View {
                         ScrollRibbonHeader(title: "\(portDef.name) Market", fontSize: 16.5, minWidth: 210, arched: false)
                         Spacer()
                     }
-                    TypewriterDialogueView(merchantSpeech, fontSize: 13)
+                    TypewriterDialogueView(merchantSpeech, fontSize: 14)
                     Text("Set a quantity with − / +, then press Buy or Sell. Click the number for Max.")
-                        .font(MaritimeTheme.bodyFont(11, weight: .semibold))
+                        .font(MaritimeTheme.bodyFont(13, weight: .medium))
                         .foregroundStyle(MaritimeTheme.inkMuted)
                 }
                 .frame(maxWidth: .infinity, alignment: .topLeading)
