@@ -172,3 +172,42 @@ public struct GameState: Codable, Sendable, Equatable {
         story.dominantAlignment(default: naturalAlignment)
     }
 }
+
+extension GameState {
+    /// shortcut: only top-level fields are tolerant; a new field inside ship/port/quest types still needs its own default, add one when you add the field.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        seed = try c.decode(UInt64.self, forKey: .seed)
+        mode = try c.decode(GameMode.self, forKey: .mode)
+        difficulty = try c.decodeIfPresent(DifficultyRule.self, forKey: .difficulty) ?? .standard
+        captainID = try c.decode(CaptainID.self, forKey: .captainID)
+        captainDisplayName = try c.decode(String.self, forKey: .captainDisplayName)
+        totalWeeks = try c.decodeIfPresent(Int.self, forKey: .totalWeeks) ?? 0
+        gold = try c.decodeIfPresent(Int.self, forKey: .gold) ?? 0
+        bankBalance = try c.decodeIfPresent(Int.self, forKey: .bankBalance) ?? 0
+        debt = try c.decodeIfPresent(Int.self, forKey: .debt) ?? 0
+        reputation = try c.decodeIfPresent(Int.self, forKey: .reputation) ?? 0
+        currentPortID = try c.decode(String.self, forKey: .currentPortID)
+        lastPortID = try c.decodeIfPresent(String.self, forKey: .lastPortID)
+        ship = try c.decode(PlayerShip.self, forKey: .ship)
+        activePortIDs = try c.decode([String].self, forKey: .activePortIDs)
+        ports = try c.decode([String: PortState].self, forKey: .ports)
+        unlockedCommodities = try c.decodeIfPresent(Set<Commodity>.self, forKey: .unlockedCommodities) ?? []
+        unlockedShipClasses = try c.decodeIfPresent(Set<ShipClass>.self, forKey: .unlockedShipClasses) ?? [.sloop]
+        ownedItems = try c.decodeIfPresent(Set<SpecialItemID>.self, forKey: .ownedItems) ?? []
+        warehouse = try c.decodeIfPresent(WarehouseState.self, forKey: .warehouse) ?? WarehouseState()
+        activeQuests = try c.decodeIfPresent([Quest].self, forKey: .activeQuests) ?? []
+        availableSideTaskByPort = try c.decodeIfPresent([String: Quest].self, forKey: .availableSideTaskByPort) ?? [:]
+        completedQuestIDs = try c.decodeIfPresent(Set<String>.self, forKey: .completedQuestIDs) ?? []
+        storyChapter = try c.decodeIfPresent(Int.self, forKey: .storyChapter) ?? 1
+        story = try c.decodeIfPresent(StoryProgressState.self, forKey: .story) ?? StoryProgressState()
+        liberatedPortIDs = try c.decodeIfPresent(Set<String>.self, forKey: .liberatedPortIDs) ?? []
+        rumors = try c.decodeIfPresent([AlehouseRumor].self, forKey: .rumors) ?? []
+        combat = try c.decodeIfPresent(CombatState.self, forKey: .combat)
+        pendingDestinationPortID = try c.decodeIfPresent(String.self, forKey: .pendingDestinationPortID)
+        eventLog = try c.decodeIfPresent([GameLogEntry].self, forKey: .eventLog) ?? []
+        isVictory = try c.decodeIfPresent(Bool.self, forKey: .isVictory) ?? false
+        isGameOver = try c.decodeIfPresent(Bool.self, forKey: .isGameOver) ?? false
+        gameOverReason = try c.decodeIfPresent(String.self, forKey: .gameOverReason)
+    }
+}

@@ -172,6 +172,7 @@ public enum FinanceEngine {
     }
 
     private static func checkWarehouseInformantRaid(state: inout GameState, rng: inout SeededRandom) -> String? {
+        var messages: [String] = []
         for portID in state.warehouse.ownedPortIDs {
             guard let port = state.ports[portID], !port.isPirateHeld else { continue }
             let stored = state.warehouse.goodsByPort[portID] ?? [:]
@@ -193,9 +194,9 @@ public enum FinanceEngine {
                 let portName = PortCatalog.definition(for: portID).name
                 let msg = "An informant tipped off Customs in \(portName)! Half of your stored contraband was confiscated."
                 state.eventLog.insert(GameLogEntry(week: state.totalWeeks, title: "Warehouse Inspection", message: msg, category: .contraband), at: 0)
-                return msg
+                messages.append(msg)
             }
         }
-        return nil
+        return messages.isEmpty ? nil : messages.joined(separator: " ")
     }
 }

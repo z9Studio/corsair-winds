@@ -103,7 +103,8 @@ public enum EconomyEngine {
     }
 
     public static func effectiveSellPrice(state: GameState, commodity: Commodity, basePrice: Int) -> Int {
-        let bonus = (state.ownedItems.contains(.solisCompass) ? 1.05 : 1.0) * StoryEngine.sellPriceMultiplier(for: state)
+        // Dealers pay 15% under the posted price, so a same-port buy/sell loop always loses even with every bonus.
+        let bonus = 0.85 * (state.ownedItems.contains(.solisCompass) ? 1.05 : 1.0) * StoryEngine.sellPriceMultiplier(for: state)
         return max(1, Int((Double(basePrice) * bonus).rounded()))
     }
 
@@ -128,9 +129,8 @@ public enum EconomyEngine {
         state.gold -= totalCost
         state.ship.cargo[commodity, default: 0] += quantity
         entry.stock -= quantity
-        // Option B dynamic demand: large buys immediately tighten local supply and lift price.
-        let pressure = 1.0 + min(0.28, (Double(quantity) / Double(max(1, entry.maxStock))) * 0.65)
-        entry.price = clampPrice(Int((Double(entry.price) * pressure).rounded()), for: commodity, isContraband: entry.isContraband)
+        // No instant price lift here: a lifted price would pay the buyer back on an immediate sell.
+        // Lower stock raises the price at the next weekly tick instead.
         port.market[commodity] = entry
         state.ports[state.currentPortID] = port
         return totalCost

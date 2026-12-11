@@ -28,9 +28,11 @@ jobs:
 
       - name: Resolve version & tag metadata
         id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            RAW_VER="${{ inputs.version }}"
+            RAW_VER="$INPUT_VERSION"
             TAG_NAME="v${RAW_VER#v}"
           else
             TAG_NAME="${GITHUB_REF_NAME}"

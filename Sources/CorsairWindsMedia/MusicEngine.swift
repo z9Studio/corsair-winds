@@ -9,9 +9,7 @@ public final class MusicEngine {
         didSet { updateMasterGain() }
     }
 
-    public var volume: Float = 0.65 {
-        didSet { updateMasterGain() }
-    }
+    private let volume: Float = 0.65
 
     private static let dlsSoundBankURL = URL(
         fileURLWithPath: "/System/Library/Components/CoreAudio.component/Contents/Resources/gs_instruments.dls"
@@ -28,6 +26,7 @@ public final class MusicEngine {
     private var currentStep: Int = 0
     private var isEngineReady = false
     private var hasSoundBank = false
+    private var loadedPrograms: [OrchestralVoice: UInt8] = [:]
 
     private init() {
         setupAudioGraph()
@@ -47,13 +46,6 @@ public final class MusicEngine {
         currentStep = 0
         loadPrograms(score.programs)
         startStepSequencer(bpm: score.bpm)
-    }
-
-    public func stop() {
-        stepTimer?.cancel()
-        stepTimer = nil
-        stopAllVoices()
-        currentTrack = nil
     }
 
     private func setupAudioGraph() {
@@ -87,6 +79,11 @@ public final class MusicEngine {
         for voice in OrchestralVoice.allCases {
             guard let sampler = samplers[voice],
                   let program = set.programs[voice] else { continue }
+            // Loading a DLS instrument blocks the main thread, so skip voices that already hold this program.
+            if loadedPrograms[voice] == program {
+                sampler.volume = set.volumes[voice] ?? 0.6
+                continue
+            }
             do {
                 try sampler.loadSoundBankInstrument(
                     at: Self.dlsSoundBankURL,
@@ -94,6 +91,7 @@ public final class MusicEngine {
                     bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB),
                     bankLSB: UInt8(kAUSampler_DefaultBankLSB)
                 )
+                loadedPrograms[voice] = program
                 sampler.volume = set.volumes[voice] ?? 0.6
             } catch {
                 // Keep previous instrument if loading fails.

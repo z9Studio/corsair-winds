@@ -56,10 +56,6 @@ public struct SaveManager: Sendable {
         return try decoder.decode(GameState.self, from: data)
     }
 
-    public func delete(slotID: String) {
-        try? FileManager.default.removeItem(at: fileURL(for: slotID))
-    }
-
     public func listSummaries() -> [SaveSlotSummary] {
         let allSlots = [Self.ironmanSlotID] + Self.manualSlotIDs
         return allSlots.compactMap { slotID in

@@ -121,10 +121,10 @@ public enum GameEngine {
         guard state.currentPort?.hasBuilding(.alehouse) == true else { return nil }
         let cost = alehouseDrinkCost(for: state)
         guard state.gold >= cost else { return nil }
-        state.gold -= cost
 
         let otherPorts = state.activePortIDs.filter { $0 != state.currentPortID && state.ports[$0]?.isPirateHeld == false }
         guard !otherPorts.isEmpty else { return nil }
+        state.gold -= cost
 
         // Surface real actionable arbitrage opportunities rather than meaningless filler.
         var bestText = "Sailors whisper that trade winds favor steady sugar routes."

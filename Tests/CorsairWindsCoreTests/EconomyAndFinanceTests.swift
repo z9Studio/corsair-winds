@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import CorsairWindsCore
 
@@ -16,6 +17,30 @@ struct EconomyAndFinanceTests {
         _ = try EconomyEngine.sell(commodity: .sugar, quantity: 40, state: &state)
         let afterSellPrice = try #require(state.currentPort?.market[.sugar]?.price)
         #expect(afterSellPrice <= afterBuyPrice)
+    }
+
+    @Test("Buying then selling at once never makes gold, even with the Compass bonus")
+    func sameStopRoundTripLoses() throws {
+        var state = GameEngine.newGame(mode: .freeTrade, difficulty: .standard, captainID: .rowan, seed: 42)
+        state.gold = 500_000
+        state.ownedItems.insert(.solisCompass)
+        let start = state.gold
+        for _ in 0..<5 {
+            _ = try EconomyEngine.buy(commodity: .sugar, quantity: 10, state: &state)
+            _ = try EconomyEngine.sell(commodity: .sugar, quantity: 10, state: &state)
+        }
+        #expect(state.gold < start)
+    }
+
+    @Test("A save missing newer top-level fields still loads")
+    func oldSaveLoads() throws {
+        let state = GameEngine.newGame(mode: .story, difficulty: .standard, captainID: .rowan, seed: 5)
+        var json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(state)) as? [String: Any])
+        json.removeValue(forKey: "rumors")
+        json.removeValue(forKey: "warehouse")
+        let loaded = try JSONDecoder().decode(GameState.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(loaded.rumors.isEmpty)
+        #expect(loaded.gold == state.gold)
     }
 
     @Test("Bank yield and moneylender rates respect captain relics and 2x net worth cap")

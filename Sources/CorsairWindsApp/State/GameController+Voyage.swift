@@ -129,6 +129,8 @@ public extension GameController {
         }
 
         state = nextState
+        // Save at the start of the fight so quitting mid-combat cannot undo the ambush in ironman.
+        if nextState.difficulty == .ironman { persistCurrentState() }
         if let storm = outcome.stormMessage {
             SoundEngine.shared.play(.stormThunder)
             showToast(title: "Tropical Squall!", message: storm, isWarning: true)

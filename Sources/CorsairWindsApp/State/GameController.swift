@@ -210,8 +210,11 @@ public final class GameController: ObservableObject {
 
     func persistCurrentState() {
         guard let current = state else { return }
-        try? saveManager.save(current, slotID: activeSlotID)
-        refreshSaves()
+        do {
+            try saveManager.save(current, slotID: activeSlotID)
+        } catch {
+            showToast(title: "Save Error", message: error.localizedDescription, isWarning: true)
+        }
     }
 
     func recordVictoryMeta(for current: GameState) {
