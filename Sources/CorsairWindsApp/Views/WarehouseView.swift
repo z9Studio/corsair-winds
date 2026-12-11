@@ -99,8 +99,6 @@ public struct WarehouseView: View {
 
     private var ownedTransferLedger: some View {
         let freeVault = WarehouseState.capacityPerPort - state.warehouse.usedCapacity(in: state.currentPortID)
-        let hasLoads = quantities.values.contains { $0 > 0 }
-        let hasStores = quantities.values.contains { $0 < 0 }
 
         return VStack(spacing: 6) {
             HStack(spacing: 0) {
@@ -108,9 +106,8 @@ public struct WarehouseView: View {
                 Text("On Ship").frame(width: 85, alignment: .trailing)
                 Text("In Vault").frame(width: 85, alignment: .trailing)
                 Spacer()
-                Text("← Ship  |  Vault →").frame(width: 148, alignment: .center)
             }
-            .font(MaritimeTheme.bodyFont(11.5, weight: .bold))
+            .font(MaritimeTheme.bodyFont(13, weight: .bold))
             .foregroundStyle(MaritimeTheme.inkMuted)
 
             ForEach(Commodity.allCases) { good in
@@ -127,13 +124,15 @@ public struct WarehouseView: View {
                     Text("\(shipQty)").font(MaritimeTheme.numberFont(13, weight: .bold)).foregroundStyle(shipQty > 0 ? MaritimeTheme.inkDark : MaritimeTheme.inkMuted).frame(width: 85, alignment: .trailing)
                     Text("\(vaultQty)").font(MaritimeTheme.numberFont(13, weight: .bold)).foregroundStyle(vaultQty > 0 ? MaritimeTheme.inkEmerald : MaritimeTheme.inkMuted).frame(width: 85, alignment: .trailing)
                     Spacer()
-                    DirectionalTradeStepper(
-                        delta: Binding(get: { quantities[good, default: 0] }, set: { quantities[good] = $0 }),
-                        maxLeft: maxLoad,
-                        maxRight: maxStore,
-                        leftTag: "Load to Ship",
-                        rightTag: "Store in Vault",
-                        step: max(maxLoad, maxStore) >= 40 ? 5 : 1
+                    TradeActionControl(
+                        qty: Binding(get: { quantities[good, default: 1] }, set: { quantities[good] = $0 }),
+                        maxBuy: maxLoad,
+                        maxSell: maxStore,
+                        buyTitle: "Load",
+                        sellTitle: "Store",
+                        step: max(maxLoad, maxStore) >= 40 ? 5 : 1,
+                        onBuy: { transfer(toVault: false, good: good, quantity: $0) },
+                        onSell: { transfer(toVault: true, good: good, quantity: $0) }
                     )
                 }
             }
@@ -143,35 +142,23 @@ public struct WarehouseView: View {
             HStack(spacing: 10) {
                 TwoColorCargoGauge(ship: state.ship, ownedItems: state.ownedItems)
                 Spacer()
-                Button("Store in Vault") { transferCargo(toVault: true) }.buttonStyle(ScrollButtonStyle(.gold)).disabled(!hasStores || freeVault == 0)
-                Button("Load to Ship") { transferCargo(toVault: false) }.buttonStyle(ScrollButtonStyle(.skyBlue)).disabled(!hasLoads || state.ship.availableCargoSlots == 0)
                 Button(action: closeScene) { Text("Leave").frame(width: 80) }.buttonStyle(ScrollButtonStyle(.gold)).keyboardShortcut(.escape, modifiers: [])
             }
         }
     }
 
-    private func transferCargo(toVault: Bool) {
+    private func transfer(toVault: Bool, good: Commodity, quantity: Int) {
+        guard quantity > 0 else { return }
         controller.mutateState { s, _ in
-            var moved = 0
-            var cleared: [Commodity] = []
-            for good in Commodity.allCases {
-                let delta = quantities[good, default: 0]
-                if toVault, delta < 0 {
-                    let free = WarehouseState.capacityPerPort - s.warehouse.usedCapacity(in: s.currentPortID)
-                    let qty = min(-delta, min(s.ship.quantity(of: good), free))
-                    if qty > 0 { try FinanceEngine.storeInWarehouse(commodity: good, quantity: qty, state: &s); moved += qty }
-                    cleared.append(good)
-                } else if !toVault, delta > 0 {
-                    let qty = min(delta, min(s.warehouse.quantity(of: good, in: s.currentPortID), s.ship.availableCargoSlots))
-                    if qty > 0 { try FinanceEngine.retrieveFromWarehouse(commodity: good, quantity: qty, state: &s); moved += qty }
-                    cleared.append(good)
-                }
+            if toVault {
+                try FinanceEngine.storeInWarehouse(commodity: good, quantity: quantity, state: &s)
+            } else {
+                try FinanceEngine.retrieveFromWarehouse(commodity: good, quantity: quantity, state: &s)
             }
-            for good in cleared { quantities[good] = 0 }
-            if moved > 0 {
-                SoundEngine.shared.play(.coinTrade)
-                speech = toVault ? "Locked \(moved) crates inside your stone vaults, Captain!" : "Hauled \(moved) crates aboard \(s.ship.name)!"
-            }
+            SoundEngine.shared.play(.coinTrade)
+            speech = toVault
+                ? "Locked \(quantity) \(good.displayName) inside your stone vaults, Captain!"
+                : "Hauled \(quantity) \(good.displayName) aboard \(s.ship.name)!"
             return nil
         }
     }

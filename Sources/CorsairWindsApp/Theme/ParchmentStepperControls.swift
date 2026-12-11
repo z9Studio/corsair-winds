@@ -111,68 +111,53 @@ public struct ParchmentQuantityStepper: View {
     }
 }
 
-/// Directional two-way trade stepper: left arrow (`<=`) queues Buy/Load (+), right arrow (`=>`) queues Sell/Store (-).
-public struct DirectionalTradeStepper: View {
-    @Binding var delta: Int
-    let maxLeft: Int
-    let maxRight: Int
-    var leftTag: String = "Buy"
-    var rightTag: String = "Sell"
+/// Per-row trade control: `[-] qty [+]  [Buy] [Sell]`. Buttons trade immediately; click the qty box to toggle 1 / max.
+public struct TradeActionControl: View {
+    @Binding var qty: Int
+    let maxBuy: Int
+    let maxSell: Int
+    var buyTitle: String = "Buy"
+    var sellTitle: String? = "Sell"
     var step: Int = 1
-    var boxWidth: CGFloat = 68
+    let onBuy: (Int) -> Void
+    let onSell: (Int) -> Void
+
+    public static let width: CGFloat = 236
 
     public init(
-        delta: Binding<Int>,
-        maxLeft: Int,
-        maxRight: Int,
-        leftTag: String = "Buy",
-        rightTag: String = "Sell",
+        qty: Binding<Int>,
+        maxBuy: Int,
+        maxSell: Int,
+        buyTitle: String = "Buy",
+        sellTitle: String? = "Sell",
         step: Int = 1,
-        boxWidth: CGFloat = 68
+        onBuy: @escaping (Int) -> Void,
+        onSell: @escaping (Int) -> Void = { _ in }
     ) {
-        self._delta = delta
-        self.maxLeft = max(0, maxLeft)
-        self.maxRight = max(0, maxRight)
-        self.leftTag = leftTag
-        self.rightTag = rightTag
+        self._qty = qty
+        self.maxBuy = max(0, maxBuy)
+        self.maxSell = max(0, maxSell)
+        self.buyTitle = buyTitle
+        self.sellTitle = sellTitle
         self.step = max(1, step)
-        self.boxWidth = boxWidth
+        self.onBuy = onBuy
+        self.onSell = onSell
     }
 
-    private var displayText: String {
-        if delta > 0 { return "+\(delta.goldFormatted)" }
-        if delta < 0 { return "-\((-delta).goldFormatted)" }
-        return ""
-    }
-
-    private var textColor: Color {
-        if delta > 0 { return MaritimeTheme.inkEmerald }
-        if delta < 0 { return MaritimeTheme.inkCrimson }
-        return MaritimeTheme.inkDark
-    }
+    private var maxQty: Int { max(1, maxBuy, maxSell) }
+    private var shown: Int { min(max(qty, 1), maxQty) }
 
     public var body: some View {
-        let leftStep = delta < 0 ? min(step, -delta) : step
-        let rightStep = delta > 0 ? min(step, delta) : step
-        return HStack(spacing: 6) {
-            HorizontalScrollArrowButton(pointsLeft: true, enabled: delta < maxLeft) {
-                delta = min(maxLeft, delta + leftStep)
-            }
-            .help(delta < 0 ? "Reduce \(rightTag)" : "\(leftTag) (max \(maxLeft.goldFormatted))")
+        HStack(spacing: 5) {
+            Button { qty = max(1, shown - step) } label: { Image(systemName: "minus").font(.system(size: 10, weight: .heavy)).frame(width: 10) }
+                .buttonStyle(ScrollButtonStyle(.parchment, compact: true))
+                .disabled(shown <= 1)
 
-            Button {
-                if delta != 0 {
-                    delta = 0
-                } else if maxRight > 0 {
-                    delta = -maxRight
-                } else if maxLeft > 0 {
-                    delta = maxLeft
-                }
-            } label: {
-                Text(displayText)
+            Button { qty = shown == 1 ? maxQty : 1 } label: {
+                Text(shown.goldFormatted)
                     .font(MaritimeTheme.numberFont(12.5, weight: .bold))
-                    .foregroundStyle(textColor)
-                    .frame(width: boxWidth, height: 22)
+                    .foregroundStyle(MaritimeTheme.inkDark)
+                    .frame(width: 38, height: 22)
                     .background(
                         RoundedRectangle(cornerRadius: 2)
                             .fill(MaritimeTheme.parchmentMid.opacity(0.65))
@@ -181,54 +166,23 @@ public struct DirectionalTradeStepper: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("Click to toggle Max / Clear (Left: \(leftTag) \(maxLeft.goldFormatted), Right: \(rightTag) \(maxRight.goldFormatted))")
+            .help("Click to toggle 1 / max (\(maxQty.goldFormatted))")
 
-            HorizontalScrollArrowButton(pointsLeft: false, enabled: delta > -maxRight) {
-                delta = max(-maxRight, delta - rightStep)
-            }
-            .help(delta > 0 ? "Reduce \(leftTag)" : "\(rightTag) (max \(maxRight.goldFormatted))")
-        }
-    }
-}
+            Button { qty = min(maxQty, shown + step) } label: { Image(systemName: "plus").font(.system(size: 10, weight: .heavy)).frame(width: 10) }
+                .buttonStyle(ScrollButtonStyle(.parchment, compact: true))
+                .disabled(shown >= maxQty)
 
-/// Corsair Winds miniature ship silhouette + two-tone blue/amber cargo capacity gauge ("Cargo: 25/75").
-public struct TwoColorCargoGauge: View {
-    let shipArtKey: String
-    let damageStage: Int
-    let used: Int
-    let capacity: Int
+            Button(buyTitle) { onBuy(min(shown, maxBuy)) }
+                .buttonStyle(ScrollButtonStyle(.gold, compact: true))
+                .disabled(maxBuy == 0)
+                .padding(.leading, 6)
 
-    public init(ship: PlayerShip, ownedItems: Set<SpecialItemID>) {
-        self.shipArtKey = ship.shipClass.artKey
-        self.damageStage = EnemyVessel.damageStage(current: ship.currentHull, maxHull: ship.maxHull(with: ownedItems))
-        self.used = ship.usedCargoSlots + ship.cannonCargoFootprint
-        self.capacity = max(1, ship.totalCargoCapacity)
-    }
-
-    public var body: some View {
-        let ratio = min(1.0, max(0.0, CGFloat(used) / CGFloat(max(1, capacity))))
-        return HStack(spacing: 10) {
-            if let img = ShipDamageRenderer.image(for: shipArtKey, damageStage: damageStage) {
-                Image(nsImage: img).resizable().aspectRatio(contentMode: .fit).frame(width: 48, height: 38).allowsHitTesting(false)
-            } else {
-                ArtImageView(shipArtKey, fallbackSymbol: "sailboat.fill", contentMode: .fit).frame(width: 48, height: 38).allowsHitTesting(false)
-            }
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Cargo: \(used)/\(capacity)")
-                    .font(MaritimeTheme.displayFont(13, weight: .bold))
-                    .foregroundStyle(MaritimeTheme.inkDark)
-
-                ZStack(alignment: .leading) {
-                    Rectangle()
-                        .fill(Color(red: 0.90, green: 0.56, blue: 0.16))
-                        .frame(width: 118, height: 9)
-                    Rectangle()
-                        .fill(Color(red: 0.24, green: 0.54, blue: 0.88))
-                        .frame(width: 118 * ratio, height: 9)
-                }
-                .overlay(Rectangle().stroke(MaritimeTheme.inkDark, lineWidth: 1.3))
+            if let sellTitle {
+                Button(sellTitle) { onSell(min(shown, maxSell)) }
+                    .buttonStyle(ScrollButtonStyle(.skyBlue, compact: true))
+                    .disabled(maxSell == 0)
             }
         }
+        .frame(width: Self.width, alignment: .center)
     }
 }

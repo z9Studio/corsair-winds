@@ -45,7 +45,7 @@ public struct MarketplaceView: View {
                         Spacer()
                     }
                     TypewriterDialogueView(merchantSpeech, fontSize: 13)
-                    Text("Click ← to Buy into Ship, → to Sell from Ship (only lit when owned), or click the box for Max.")
+                    Text("Set a quantity with − / +, then press Buy or Sell. Click the number for Max.")
                         .font(MaritimeTheme.bodyFont(11, weight: .semibold))
                         .foregroundStyle(MaritimeTheme.inkMuted)
                 }
@@ -57,8 +57,6 @@ public struct MarketplaceView: View {
     }
 
     private var bottomMarketLedgerBox: some View {
-        let hasBuys = quantities.values.contains { $0 > 0 }
-        let hasSells = quantities.values.contains { $0 < 0 }
         let hasCargo = state.ship.usedCargoSlots > 0
 
         return WoodParchmentBox(padding: 12, seed: 43) {
@@ -70,9 +68,8 @@ public struct MarketplaceView: View {
                     Text("Stock").frame(width: 58, alignment: .trailing)
                     Text("Ship").frame(width: 54, alignment: .trailing)
                     Spacer()
-                    Text("← Buy  |  Sell →").frame(width: 148, alignment: .center)
                 }
-                .font(MaritimeTheme.bodyFont(11.5, weight: .bold))
+                .font(MaritimeTheme.bodyFont(13, weight: .bold))
                 .foregroundStyle(MaritimeTheme.inkMuted)
 
                 ForEach(Commodity.allCases) { good in
@@ -86,14 +83,6 @@ public struct MarketplaceView: View {
                 HStack(spacing: 10) {
                     TwoColorCargoGauge(ship: state.ship, ownedItems: state.ownedItems)
                     Spacer()
-
-                    Button("Buy") { executeBatchTrade(buy: true) }
-                        .buttonStyle(ScrollButtonStyle(.gold))
-                        .disabled(!hasBuys)
-
-                    Button("Sell") { executeBatchTrade(buy: false) }
-                        .buttonStyle(ScrollButtonStyle(.gold))
-                        .disabled(!hasSells)
 
                     Button("Sell All") { sellAllCargo() }
                         .buttonStyle(ScrollButtonStyle(.skyBlue))
@@ -128,7 +117,7 @@ public struct MarketplaceView: View {
                     .allowsHitTesting(false)
 
                 Text(good.displayName)
-                    .font(MaritimeTheme.displayFont(13.5, weight: .bold))
+                    .font(MaritimeTheme.displayFont(14.5, weight: .bold))
                     .foregroundStyle(unlocked ? MaritimeTheme.inkDark : MaritimeTheme.inkMuted)
 
                 if entry.isContraband {
@@ -140,75 +129,55 @@ public struct MarketplaceView: View {
             .frame(width: 175, alignment: .leading)
 
             Text(unlocked ? "\(buyUnit.goldFormatted)" : "Locked")
-                .font(MaritimeTheme.numberFont(13, weight: .bold))
+                .font(MaritimeTheme.numberFont(14, weight: .bold))
                 .foregroundStyle(unlocked ? priceColor(for: good, entry: entry) : MaritimeTheme.inkMuted)
                 .frame(width: 74, alignment: .trailing)
 
             Text(unlocked ? "\(sellUnit.goldFormatted)" : "—")
-                .font(MaritimeTheme.numberFont(13, weight: .semibold))
+                .font(MaritimeTheme.numberFont(14, weight: .semibold))
                 .foregroundStyle(MaritimeTheme.inkDark)
                 .frame(width: 74, alignment: .trailing)
 
             Text(unlocked ? "\(entry.stock)" : "—")
-                .font(MaritimeTheme.numberFont(12.5))
+                .font(MaritimeTheme.numberFont(13.5))
                 .foregroundStyle(MaritimeTheme.inkMuted)
                 .frame(width: 58, alignment: .trailing)
 
             Text("\(owned)")
-                .font(MaritimeTheme.numberFont(13, weight: .bold))
+                .font(MaritimeTheme.numberFont(14, weight: .bold))
                 .foregroundStyle(owned > 0 ? MaritimeTheme.inkEmerald : MaritimeTheme.inkMuted)
                 .frame(width: 54, alignment: .trailing)
 
             Spacer()
 
             if unlocked {
-                DirectionalTradeStepper(
-                    delta: Binding(get: { quantities[good, default: 0] }, set: { quantities[good] = $0 }),
-                    maxLeft: maxBuy,
-                    maxRight: owned,
-                    leftTag: "Buy",
-                    rightTag: "Sell",
-                    step: maxStep >= 40 ? 5 : 1
+                TradeActionControl(
+                    qty: Binding(get: { quantities[good, default: 1] }, set: { quantities[good] = $0 }),
+                    maxBuy: maxBuy,
+                    maxSell: owned,
+                    step: maxStep >= 40 ? 5 : 1,
+                    onBuy: { trade(buy: true, good: good, quantity: $0) },
+                    onSell: { trade(buy: false, good: good, quantity: $0) }
                 )
             } else {
                 Text("Royal Charter Required")
                     .font(MaritimeTheme.bodyFont(11, weight: .semibold))
                     .foregroundStyle(MaritimeTheme.inkMuted)
-                    .frame(width: 148, alignment: .center)
+                    .frame(width: TradeActionControl.width, alignment: .trailing)
             }
         }
         .padding(.vertical, 1.5)
     }
 
-    private func executeBatchTrade(buy: Bool) {
-        var moved = 0
-        for good in Commodity.allCases {
-            let delta = quantities[good, default: 0]
-            guard let live = controller.state, let entry = live.currentPort?.market[good] else { continue }
-            if buy, delta > 0 {
-                let unit = EconomyEngine.effectiveBuyPrice(state: live, commodity: good, basePrice: entry.price)
-                let cap = min(delta, min(live.ship.availableCargoSlots, min(entry.stock, live.gold / max(1, unit))))
-                if cap > 0 {
-                    let before = live.ship.quantity(of: good)
-                    controller.performTrade(buy: true, commodity: good, quantity: cap)
-                    moved += max(0, (controller.state?.ship.quantity(of: good) ?? before) - before)
-                }
-                quantities[good] = 0
-            } else if !buy, delta < 0 {
-                let before = live.ship.quantity(of: good)
-                let cap = min(-delta, before)
-                if cap > 0 {
-                    controller.performTrade(buy: false, commodity: good, quantity: cap)
-                    moved += max(0, before - (controller.state?.ship.quantity(of: good) ?? before))
-                }
-                quantities[good] = 0
-            }
-        }
-        if moved > 0 {
-            merchantSpeech = buy
-                ? "Stowed \(moved) crates snugly into your hold, Captain! May fair winds double your margin."
-                : "Pleasure doing business! \(moved) crates unloaded onto the \(portDef.name) wharf."
-        }
+    private func trade(buy: Bool, good: Commodity, quantity: Int) {
+        guard quantity > 0 else { return }
+        let before = state.ship.quantity(of: good)
+        controller.performTrade(buy: buy, commodity: good, quantity: quantity)
+        let moved = abs((controller.state?.ship.quantity(of: good) ?? before) - before)
+        guard moved > 0 else { return }
+        merchantSpeech = buy
+            ? "Stowed \(moved) \(good.displayName) snugly into your hold, Captain! May fair winds double your margin."
+            : "Pleasure doing business! \(moved) \(good.displayName) unloaded onto the \(portDef.name) wharf."
     }
 
     private func sellAllCargo() {

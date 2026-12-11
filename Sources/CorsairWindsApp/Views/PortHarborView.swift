@@ -118,8 +118,8 @@ public struct PortHarborView: View {
                     }
                 }
             }
-            // Shrink every building panel the same amount and keep it centered on screen.
-            .scaleEffect(0.85)
+            // Nudge every building panel up so it sits clear of the bottom log deck.
+            .offset(y: -60)
         }
     }
 

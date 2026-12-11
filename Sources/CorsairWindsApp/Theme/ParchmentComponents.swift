@@ -93,33 +93,37 @@ public struct ScrollRibbonHeader: View {
 public struct ScrollButtonStyle: ButtonStyle {
     public enum Variant { case gold, skyBlue, crimson, parchment }
     let variant: Variant
+    let compact: Bool
 
-    public init(_ variant: Variant = .gold) {
+    public init(_ variant: Variant = .gold, compact: Bool = false) {
         self.variant = variant
+        self.compact = compact
     }
 
     public func makeBody(configuration: Configuration) -> some View {
-        ScrollButtonBody(variant: variant, isPressed: configuration.isPressed, label: configuration.label)
+        ScrollButtonBody(variant: variant, compact: compact, isPressed: configuration.isPressed, label: configuration.label)
     }
 }
 
 private struct ScrollButtonBody<Label: View>: View {
     @Environment(\.isEnabled) private var isEnabled
     let variant: ScrollButtonStyle.Variant
+    let compact: Bool
     let isPressed: Bool
     let label: Label
 
     var body: some View {
         label
-            .font(MaritimeTheme.displayFont(13, weight: .bold))
+            .font(MaritimeTheme.displayFont(compact ? 12 : 13, weight: .bold))
             .foregroundStyle(variant == .crimson ? Color(red: 1.0, green: 0.96, blue: 0.88) : MaritimeTheme.inkDark)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 6)
+            .padding(.horizontal, compact ? 10 : 20)
+            .padding(.vertical, compact ? 3 : 6)
             .background(
                 ZStack {
                     GeometryReader { geo in
-                        scrollCurl(width: 10, height: 10).position(x: 4, y: geo.size.height - 4)
-                        scrollCurl(width: 10, height: 10).position(x: geo.size.width - 4, y: 5)
+                        let curl: CGFloat = compact ? 7 : 10
+                        scrollCurl(width: curl, height: curl).position(x: 4, y: geo.size.height - 4)
+                        scrollCurl(width: curl, height: curl).position(x: geo.size.width - 4, y: 5)
                     }
                     SlantedScrollRibbonShape(slant: 6)
                         .fill(fillGradient)

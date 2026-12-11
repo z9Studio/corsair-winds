@@ -8,7 +8,7 @@ struct ShipyardOrdnanceView: View {
     let state: GameState
     let onBack: () -> Void
 
-    @State private var cannonQty: Int = 0
+    @State private var cannonQty: Int = 1
     @State private var ammoQty: [SpecialAmmo: Int] = [:]
 
     var body: some View {
@@ -16,8 +16,6 @@ struct ShipyardOrdnanceView: View {
             state.ship.shipClass.maxGuns - state.ship.cannons,
             min(state.ship.availableCargoSlots / 5, state.gold / PlayerShip.cannonBuyPrice)
         ))
-        let hasBuys = cannonQty > 0 || ammoQty.values.contains { $0 > 0 }
-        let hasSells = cannonQty < 0
 
         return VStack(spacing: 12) {
             WoodParchmentBox(padding: 16, seed: 68) {
@@ -40,9 +38,8 @@ struct ShipyardOrdnanceView: View {
                         Text("Sell").frame(width: 72, alignment: .trailing)
                         Text("Own").frame(width: 56, alignment: .trailing)
                         Spacer()
-                        Text("← Buy  |  Sell →").frame(width: 148, alignment: .center)
                     }
-                    .font(MaritimeTheme.bodyFont(12, weight: .bold))
+                    .font(MaritimeTheme.bodyFont(13, weight: .bold))
                     .foregroundStyle(MaritimeTheme.inkMuted)
 
                     tradeRow(
@@ -51,9 +48,11 @@ struct ShipyardOrdnanceView: View {
                         buy: PlayerShip.cannonBuyPrice,
                         sell: PlayerShip.cannonSellPrice,
                         own: state.ship.cannons,
-                        delta: $cannonQty,
+                        qty: $cannonQty,
                         maxBuy: maxNewGuns,
-                        maxSell: state.ship.cannons
+                        maxSell: state.ship.cannons,
+                        onBuy: { buyCannons($0) },
+                        onSell: { sellCannons($0) }
                     )
 
                     ForEach(SpecialAmmo.allCases) { ammo in
@@ -65,21 +64,17 @@ struct ShipyardOrdnanceView: View {
                             buy: ammo.price,
                             sell: nil,
                             own: owned,
-                            delta: Binding(get: { ammoQty[ammo, default: 0] }, set: { ammoQty[ammo] = $0 }),
+                            qty: Binding(get: { ammoQty[ammo, default: 1] }, set: { ammoQty[ammo] = $0 }),
                             maxBuy: maxAdd,
-                            maxSell: 0
+                            maxSell: 0,
+                            onBuy: { buyAmmo(ammo, $0) },
+                            onSell: nil
                         )
                     }
 
                     HStack(spacing: 12) {
                         TwoColorCargoGauge(ship: state.ship, ownedItems: state.ownedItems)
                         Spacer()
-                        Button("Buy") { executeOrdnanceBuy() }
-                            .buttonStyle(ScrollButtonStyle(.gold))
-                            .disabled(!hasBuys)
-                        Button("Sell") { executeCannonSell() }
-                            .buttonStyle(ScrollButtonStyle(.gold))
-                            .disabled(!hasSells || state.ship.cannons == 0)
                         Button("Back") {
                             SoundEngine.shared.play(.coinTrade)
                             onBack()
@@ -104,7 +99,7 @@ struct ShipyardOrdnanceView: View {
         }
     }
 
-    private func tradeRow(artKey: String, name: String, buy: Int, sell: Int?, own: Int, delta: Binding<Int>, maxBuy: Int, maxSell: Int) -> some View {
+    private func tradeRow(artKey: String, name: String, buy: Int, sell: Int?, own: Int, qty: Binding<Int>, maxBuy: Int, maxSell: Int, onBuy: @escaping (Int) -> Void, onSell: ((Int) -> Void)?) -> some View {
         HStack(spacing: 8) {
             HStack(spacing: 8) {
                 ArtImageView(artKey, fallbackSymbol: "flame.fill", contentMode: .fit).frame(width: 26, height: 22).allowsHitTesting(false)
@@ -115,47 +110,34 @@ struct ShipyardOrdnanceView: View {
             Text(sell.map(\.goldFormatted) ?? "—").font(MaritimeTheme.numberFont(13.5, weight: .bold)).foregroundStyle(MaritimeTheme.inkMuted).frame(width: 72, alignment: .trailing)
             Text("\(own)").font(MaritimeTheme.numberFont(13.5, weight: .bold)).foregroundStyle(MaritimeTheme.inkDark).frame(width: 56, alignment: .trailing)
             Spacer()
-            DirectionalTradeStepper(delta: delta, maxLeft: maxBuy, maxRight: maxSell)
+            TradeActionControl(qty: qty, maxBuy: maxBuy, maxSell: maxSell, sellTitle: onSell == nil ? nil : "Sell", onBuy: onBuy, onSell: onSell ?? { _ in })
         }
     }
 
-    private func executeOrdnanceBuy() {
+    private func buyCannons(_ count: Int) {
+        guard count > 0 else { return }
         controller.mutateState { s, _ in
-            var boughtItems = 0
-            if cannonQty > 0 {
-                for _ in 0..<cannonQty {
-                    if s.ship.cannons < s.ship.shipClass.maxGuns && s.ship.availableCargoSlots >= 5 && s.gold >= PlayerShip.cannonBuyPrice {
-                        try ShipyardEngine.buyCannon(state: &s); boughtItems += 1
-                    }
-                }
-            }
-            for ammo in SpecialAmmo.allCases {
-                let req = ammoQty[ammo, default: 0]
-                if req > 0 {
-                    for _ in 0..<req {
-                        if s.ship.ammoCount(of: ammo) < ammo.maxCarry && s.gold >= ammo.price {
-                            try ShipyardEngine.buySpecialAmmo(ammo, state: &s); boughtItems += 1
-                        }
-                    }
-                }
-            }
-            if cannonQty > 0 { cannonQty = 0 }
-            for ammo in SpecialAmmo.allCases where ammoQty[ammo, default: 0] > 0 { ammoQty[ammo] = 0 }
-            SoundEngine.shared.play(boughtItems > 0 ? .coinTrade : .errorBuzz)
-            return boughtItems > 0
-                ? "Loaded \(boughtItems) ordnance item(s) aboard \(s.ship.name)."
-                : "Not enough gold, gunports, or free cargo space (each cannon takes 5 slots)."
+            for _ in 0..<count { try ShipyardEngine.buyCannon(state: &s) }
+            SoundEngine.shared.play(.coinTrade)
+            return "Mounted \(count) cannon(s) aboard \(s.ship.name)."
         }
     }
 
-    private func executeCannonSell() {
-        let count = min(max(0, -cannonQty), state.ship.cannons)
+    private func sellCannons(_ count: Int) {
         guard count > 0 else { return }
         controller.mutateState { s, _ in
             for _ in 0..<count { try ShipyardEngine.sellCannon(state: &s) }
-            cannonQty = 0
             SoundEngine.shared.play(.coinTrade)
             return "Sold \(count) cannon(s) back to the foundry."
+        }
+    }
+
+    private func buyAmmo(_ ammo: SpecialAmmo, _ count: Int) {
+        guard count > 0 else { return }
+        controller.mutateState { s, _ in
+            for _ in 0..<count { try ShipyardEngine.buySpecialAmmo(ammo, state: &s) }
+            SoundEngine.shared.play(.coinTrade)
+            return "Loaded \(count) \(ammo.displayName) aboard \(s.ship.name)."
         }
     }
 }
