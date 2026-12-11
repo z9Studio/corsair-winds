@@ -25,18 +25,17 @@ public struct RootView: View {
 
             if let toast = controller.toastBanner {
                 VStack {
-                    Spacer()
                     HStack {
                         Spacer()
                         EventBannerView(title: toast.title, message: toast.message, isWarning: toast.isWarning) {
                             controller.toastBanner = nil
                         }
-                        Spacer()
                     }
-                    .padding(.bottom, 116)
-                    .padding(.leading, controller.screen == .playing && controller.workspaceMode == .portHarbor ? 214 : 0)
+                    .padding(.top, 14)
+                    .padding(.trailing, 14)
+                    Spacer()
                 }
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .transition(.move(edge: .top).combined(with: .opacity))
                 .animation(.easeOut(duration: 0.25), value: toast.message)
             }
         }

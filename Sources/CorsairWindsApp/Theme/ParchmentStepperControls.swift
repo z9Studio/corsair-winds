@@ -111,6 +111,86 @@ public struct ParchmentQuantityStepper: View {
     }
 }
 
+/// Directional two-way trade stepper: left arrow (`<=`) queues Buy/Load (+), right arrow (`=>`) queues Sell/Store (-).
+public struct DirectionalTradeStepper: View {
+    @Binding var delta: Int
+    let maxLeft: Int
+    let maxRight: Int
+    var leftTag: String = "Buy"
+    var rightTag: String = "Sell"
+    var step: Int = 1
+    var boxWidth: CGFloat = 68
+
+    public init(
+        delta: Binding<Int>,
+        maxLeft: Int,
+        maxRight: Int,
+        leftTag: String = "Buy",
+        rightTag: String = "Sell",
+        step: Int = 1,
+        boxWidth: CGFloat = 68
+    ) {
+        self._delta = delta
+        self.maxLeft = max(0, maxLeft)
+        self.maxRight = max(0, maxRight)
+        self.leftTag = leftTag
+        self.rightTag = rightTag
+        self.step = max(1, step)
+        self.boxWidth = boxWidth
+    }
+
+    private var displayText: String {
+        if delta > 0 { return "+\(delta.goldFormatted)" }
+        if delta < 0 { return "-\((-delta).goldFormatted)" }
+        return ""
+    }
+
+    private var textColor: Color {
+        if delta > 0 { return MaritimeTheme.inkEmerald }
+        if delta < 0 { return MaritimeTheme.inkCrimson }
+        return MaritimeTheme.inkDark
+    }
+
+    public var body: some View {
+        let leftStep = delta < 0 ? min(step, -delta) : step
+        let rightStep = delta > 0 ? min(step, delta) : step
+        return HStack(spacing: 6) {
+            HorizontalScrollArrowButton(pointsLeft: true, enabled: delta < maxLeft) {
+                delta = min(maxLeft, delta + leftStep)
+            }
+            .help(delta < 0 ? "Reduce \(rightTag)" : "\(leftTag) (max \(maxLeft.goldFormatted))")
+
+            Button {
+                if delta != 0 {
+                    delta = 0
+                } else if maxRight > 0 {
+                    delta = -maxRight
+                } else if maxLeft > 0 {
+                    delta = maxLeft
+                }
+            } label: {
+                Text(displayText)
+                    .font(MaritimeTheme.numberFont(12.5, weight: .bold))
+                    .foregroundStyle(textColor)
+                    .frame(width: boxWidth, height: 22)
+                    .background(
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(MaritimeTheme.parchmentMid.opacity(0.65))
+                            .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(MaritimeTheme.inkDark.opacity(0.85), lineWidth: 1.2))
+                    )
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Click to toggle Max / Clear (Left: \(leftTag) \(maxLeft.goldFormatted), Right: \(rightTag) \(maxRight.goldFormatted))")
+
+            HorizontalScrollArrowButton(pointsLeft: false, enabled: delta > -maxRight) {
+                delta = max(-maxRight, delta - rightStep)
+            }
+            .help(delta > 0 ? "Reduce \(leftTag)" : "\(rightTag) (max \(maxRight.goldFormatted))")
+        }
+    }
+}
+
 /// Corsair Winds miniature ship silhouette + two-tone blue/amber cargo capacity gauge ("Cargo: 25/75").
 public struct TwoColorCargoGauge: View {
     let shipArtKey: String

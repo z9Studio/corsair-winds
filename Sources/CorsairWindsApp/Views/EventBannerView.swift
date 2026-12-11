@@ -7,18 +7,18 @@ public struct EventBannerView: View {
     let onDismiss: () -> Void
 
     public var body: some View {
-        WoodParchmentBox(padding: 10) {
-            HStack(spacing: 12) {
+        WoodParchmentBox(padding: 8) {
+            HStack(spacing: 8) {
                 Image(systemName: isWarning ? "exclamationmark.octagon.fill" : "sparkles")
                     .font(.title3)
                     .foregroundStyle(isWarning ? MaritimeTheme.inkCrimson : MaritimeTheme.woodPlankLight)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(MaritimeTheme.displayFont(14, weight: .bold))
+                        .font(MaritimeTheme.displayFont(13, weight: .bold))
                         .foregroundStyle(isWarning ? MaritimeTheme.inkCrimson : MaritimeTheme.inkDark)
                     Text(message)
-                        .font(MaritimeTheme.bodyFont(12))
+                        .font(MaritimeTheme.bodyFont(11.5))
                         .foregroundStyle(MaritimeTheme.inkDark)
                         .lineLimit(2)
                 }
@@ -35,6 +35,6 @@ public struct EventBannerView: View {
                 .buttonStyle(.plain)
             }
         }
-        .frame(maxWidth: 560)
+        .frame(maxWidth: 320)
     }
 }

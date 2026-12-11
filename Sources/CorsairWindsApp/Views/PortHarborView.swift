@@ -118,7 +118,8 @@ public struct PortHarborView: View {
                     }
                 }
             }
-            .padding(.bottom, 100)
+            // Shrink every building panel the same amount and keep it centered on screen.
+            .scaleEffect(0.85)
         }
     }
 
