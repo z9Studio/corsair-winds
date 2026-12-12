@@ -14,6 +14,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [1.0.1] - 2026-12-12 — *Safer Saves*
+
+### Fixed
+- Starting a new Ironman or Shattered Compass voyage now asks before replacing the shared autosave instead of silently erasing it.
+- Sailing on after breaking the Compass loop brings back hurricanes, festivals, blockades and other regional events past the doom week.
+- Ironman market trades autosave at once, so quitting can no longer undo a sale.
+- Combat loot and warehouse contraband inspections are seed-stable across app launches.
+- Contraband stored right before a monthly settlement is no longer inspected on that first settlement.
+
+### Changed
+- Internal cleanup: one combat-outcome builder in the voyage engine and one session reset in the game controller.
+
+---
+
 ## [1.0.0] - 2026-12-12 — *Trade Empire & Shattered Compass*
 
 ### Added
@@ -75,7 +89,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Automated CI/CD & Universal macOS Packaging:**
   - GitHub Actions `CI` workflow (`macos-15`, Swift 6 build, `verify_limits.sh`, and 22-test suite) and tag-driven `Release` workflow publishing Universal (`arm64` + `x86_64`) `.dmg`, `.zip`, and `SHA256SUMS.txt` artifacts.
 
-[Unreleased]: https://github.com/z9Studio/corsair-winds/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/z9Studio/corsair-winds/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/z9Studio/corsair-winds/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/z9Studio/corsair-winds/compare/v0.9.1...v1.0.0
 [0.9.1]: https://github.com/z9Studio/corsair-winds/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/z9Studio/corsair-winds/releases/tag/v0.9.0

@@ -8,6 +8,9 @@ struct PrologueView: View {
     let mode: GameMode
     let onBegin: () -> Void
     let onBack: () -> Void
+    /// Set when BEGIN would erase an existing save; the player must confirm first.
+    var overwriteWarning: String? = nil
+    @State private var confirmingOverwrite = false
 
     var body: some View {
         ZStack {
@@ -48,7 +51,7 @@ struct PrologueView: View {
                             .keyboardShortcut(.escape, modifiers: [])
 
                             Button {
-                                onBegin()
+                                if overwriteWarning == nil { onBegin() } else { confirmingOverwrite = true }
                             } label: {
                                 Text("BEGIN")
                                     .frame(width: 136)
@@ -64,6 +67,12 @@ struct PrologueView: View {
                 Spacer(minLength: 24)
             }
             .padding(.horizontal, 32)
+        }
+        .alert("Replace your saved voyage?", isPresented: $confirmingOverwrite) {
+            Button("Replace", role: .destructive) { onBegin() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(overwriteWarning ?? "")
         }
     }
 }

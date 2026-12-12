@@ -49,6 +49,21 @@ struct CompassLoopTests {
         }
     }
 
+    @Test("Sailing on after breaking the loop rolls regional events again past the doom week")
+    func brokenLoopRollsEvents() {
+        var state = loopGame()
+        state.compass = nil
+        state.totalWeeks = ChronicleEngine.loopWeeks
+        var rng = SeededRandom(seed: 7)
+        var sawEvent = false
+        for _ in 0..<60 {
+            state.totalWeeks += 1
+            EconomyEngine.tickWeeklyMarkets(state: &state, rng: &rng)
+            sawEvent = sawEvent || state.ports.values.contains { $0.activeEvent != .none }
+        }
+        #expect(sawEvent)
+    }
+
     @Test("Docking amid an event remembers it; a round of drinks reveals a future silver fleet")
     func memoryIsEarned() throws {
         var state = loopGame()

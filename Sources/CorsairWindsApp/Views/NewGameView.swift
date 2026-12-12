@@ -23,18 +23,13 @@ public struct NewGameView: View {
                 profile: prof,
                 displayName: shownName,
                 mode: mode,
-                onBegin: {
-                    controller.startNewGame(
-                        mode: mode,
-                        difficulty: selectedDifficulty,
-                        captainID: chosen,
-                        customName: customName
-                    )
-                },
+                onBegin: { controller.startNewGame(mode: mode, difficulty: selectedDifficulty, captainID: chosen, customName: customName) },
                 onBack: {
                     SoundEngine.shared.play(.coinTrade)
                     prologueCaptain = nil
-                }
+                },
+                overwriteWarning: selectedDifficulty.autosaves && controller.saveSummaries.contains { $0.slotID == SaveManager.ironmanSlotID }
+                    ? "Ironman and Shattered Compass share one autosave. Starting now erases the voyage saved there." : nil
             )
         } else {
             characterSelectionScreen

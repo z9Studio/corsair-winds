@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 APP_NAME="CorsairWinds"
-APP_VERSION="${APP_VERSION:-1.0.0}"
+APP_VERSION="${APP_VERSION:-1.0.1}"
 BUILD_NUMBER="${BUILD_NUMBER:-10}"
 UNIVERSAL_BUILD="${UNIVERSAL_BUILD:-0}"
 PACKAGE_RELEASE="${PACKAGE_RELEASE:-0}"

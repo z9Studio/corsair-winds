@@ -11,7 +11,7 @@
 [![Platform](https://img.shields.io/badge/platform-macOS%2014%2B%20Universal-1d1d1f?style=flat-square&logo=apple&logoColor=white)](#requirements--quick-start)
 [![Swift](https://img.shields.io/badge/Swift-6.0%20Strict%20Concurrency-F05138?style=flat-square&logo=swift&logoColor=white)](#architecture)
 [![Dependencies](https://img.shields.io/badge/dependencies-zero%20external-2ea44f?style=flat-square)](#architecture)
-[![Tests](https://img.shields.io/badge/tests-41%2F41%20passing-0e8a16?style=flat-square)](#testing--engineering-discipline)
+[![Tests](https://img.shields.io/badge/tests-42%2F42%20passing-0e8a16?style=flat-square)](#testing--engineering-discipline)
 [![License](https://img.shields.io/badge/license-MIT-0969da?style=flat-square)](LICENSE)
 
 [**Visual Showcase**](#visual-showcase) · [**The Shattered Compass Saga**](#the-shattered-compass-conspiracy) · [**Captains**](#playable-captains--arch-nemeses) · [**Fleet & Ordnance**](#flagship-classes--special-ordnance) · [**Economy**](#living-caribbean-economy) · [**Trade Empire**](#trade-empire--the-shattered-compass-loop) · [**Quick Start**](#requirements--quick-start) · [**Changelog**](CHANGELOG.md)
@@ -133,14 +133,14 @@ Every mounted cannon occupies **5 cargo slots** (`1 Cannon = 5 Crates`) and incu
 ## Requirements & Quick Start
 
 - **macOS 14.0+** (Sonoma or newer — **Universal Binary** for Apple Silicon & Intel)
-- **Prebuilt Installer:** Grab the latest **`CorsairWinds-v1.0.0-macOS-universal.dmg`** directly from [**GitHub Releases**](https://github.com/z9Studio/corsair-winds/releases), or build from source with **Swift 6.0+**:
+- **Prebuilt Installer:** Grab the latest **`CorsairWinds-v1.0.1-macOS-universal.dmg`** directly from [**GitHub Releases**](https://github.com/z9Studio/corsair-winds/releases), or build from source with **Swift 6.0+**:
 
 ```bash
 # Clone the repository
 git clone https://github.com/z9Studio/corsair-winds.git
 cd corsair-winds
 
-# Run the full 41-test simulation, narrative, route-planning & asset suite
+# Run the full 42-test simulation, narrative, route-planning & asset suite
 swift test
 
 # Launch directly from source

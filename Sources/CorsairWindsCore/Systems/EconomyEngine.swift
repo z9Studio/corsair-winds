@@ -58,7 +58,8 @@ public enum EconomyEngine {
     }
 
     public static func tickWeeklyMarkets(state: inout GameState, rng: inout SeededRandom) {
-        let followsChronicle = state.difficulty == .compassLoop
+        // Keyed on the compass, not the rules: a broken loop keeps .compassLoop but its chronicle has run out.
+        let followsChronicle = state.compass != nil
         if followsChronicle { ChronicleEngine.applyMarketEvents(state: &state) }
         for portID in state.activePortIDs {
             guard var port = state.ports[portID] else { continue }

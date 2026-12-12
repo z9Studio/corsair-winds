@@ -57,70 +57,35 @@ public enum VoyageEngine {
         }
         let stormMessage = resolveStormIfAny(state: &state, rng: &rng)
 
+        func fight(_ combat: CombatState) -> VoyageOutcome {
+            state.combat = combat
+            return VoyageOutcome(destinationPortID: destinationPortID, triggeredCombat: true, stormMessage: stormMessage,
+                                 customsMessage: nil, monthlyNotes: monthlyNotes, dockingFeePaid: 0)
+        }
+
         if destination.isPirateHeld {
-            let assault = CombatEngine.generateFortAssault(for: destinationPortID, state: state, rng: &rng)
-            state.combat = assault
-            return VoyageOutcome(
-                destinationPortID: destinationPortID,
-                triggeredCombat: true,
-                stormMessage: stormMessage,
-                customsMessage: nil,
-                monthlyNotes: monthlyNotes,
-                dockingFeePaid: 0
-            )
+            return fight(CombatEngine.generateFortAssault(for: destinationPortID, state: state, rng: &rng))
         }
 
         if let fleet = CompassEngine.silverFleet(at: destinationPortID, state: state) {
             state.compass?.lootedFleetIDs.insert(fleet.id)
-            state.combat = CombatEngine.generateSilverFleetBattle(for: fleet, state: state)
-            return VoyageOutcome(
-                destinationPortID: destinationPortID,
-                triggeredCombat: true,
-                stormMessage: stormMessage,
-                customsMessage: nil,
-                monthlyNotes: monthlyNotes,
-                dockingFeePaid: 0
-            )
+            return fight(CombatEngine.generateSilverFleetBattle(for: fleet, state: state))
         }
 
         if let nemesisQuest = state.activeQuests.first(where: { $0.kind == .huntNemesis && $0.progressCount < $0.requiredQuantity }),
            let spec = nemesisQuest.nemesisSpec,
            destinationPortID == nemesisQuest.targetPortID || rng.chance(0.55) {
-            state.combat = CombatEngine.generateNemesisBattle(for: nemesisQuest, spec: spec, destinationPortID: destinationPortID, state: state, rng: &rng)
-            return VoyageOutcome(
-                destinationPortID: destinationPortID,
-                triggeredCombat: true,
-                stormMessage: stormMessage,
-                customsMessage: nil,
-                monthlyNotes: monthlyNotes,
-                dockingFeePaid: 0
-            )
+            return fight(CombatEngine.generateNemesisBattle(for: nemesisQuest, spec: spec, destinationPortID: destinationPortID, state: state, rng: &rng))
         }
 
         if let house = EmpireEngine.privateerHouse(at: destinationPortID, state: state), rng.chance(EmpireEngine.privateerChance) {
-            state.combat = CombatEngine.generatePrivateerBattle(for: house, state: state)
-            return VoyageOutcome(
-                destinationPortID: destinationPortID,
-                triggeredCombat: true,
-                stormMessage: stormMessage,
-                customsMessage: nil,
-                monthlyNotes: monthlyNotes,
-                dockingFeePaid: 0
-            )
+            return fight(CombatEngine.generatePrivateerBattle(for: house, state: state))
         }
 
         let baseAmbush = min(0.42, 0.20 + Double(state.ship.usedCargoSlots) * 0.0005 + Double(state.ship.shipClass.tierIndex) * 0.025)
         let effectiveAmbush = baseAmbush * (1.0 - evasionProbability(for: state))
         if rng.chance(effectiveAmbush) {
-            state.combat = CombatEngine.generatePirateAmbush(state: state, rng: &rng)
-            return VoyageOutcome(
-                destinationPortID: destinationPortID,
-                triggeredCombat: true,
-                stormMessage: stormMessage,
-                customsMessage: nil,
-                monthlyNotes: monthlyNotes,
-                dockingFeePaid: 0
-            )
+            return fight(CombatEngine.generatePirateAmbush(state: state, rng: &rng))
         }
 
         return completeArrival(

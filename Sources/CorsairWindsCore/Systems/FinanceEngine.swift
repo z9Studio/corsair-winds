@@ -177,7 +177,7 @@ public enum FinanceEngine {
 
     private static func checkWarehouseInformantRaid(state: inout GameState, rng: inout SeededRandom) -> String? {
         var messages: [String] = []
-        for portID in state.warehouse.ownedPortIDs {
+        for portID in state.warehouse.ownedPortIDs.sorted() {
             guard let port = state.ports[portID], !port.isPirateHeld else { continue }
             let stored = state.warehouse.goodsByPort[portID] ?? [:]
             let contrabandGoods = stored.keys.filter { port.market[$0]?.isContraband == true && (stored[$0] ?? 0) > 0 }
@@ -187,8 +187,8 @@ public enum FinanceEngine {
             }
             let weeks = (state.warehouse.contrabandWeeksByPort[portID] ?? 0) + 4
             state.warehouse.contrabandWeeksByPort[portID] = weeks
-            // Option B fix: hoarding contraband in warehouses past 3 weeks risks informant inspection.
-            if weeks > 3 && rng.chance(state.ownedItems.contains(.smugglersCrate) ? 0.10 : 0.24) {
+            // The counter grows 4 per monthly settlement, so > 4 spares goods stored since the last one.
+            if weeks > 4 && rng.chance(state.ownedItems.contains(.smugglersCrate) ? 0.10 : 0.24) {
                 for good in contrabandGoods {
                     let current = state.warehouse.quantity(of: good, in: portID)
                     let seized = max(1, current / 2)

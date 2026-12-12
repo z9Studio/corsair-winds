@@ -234,7 +234,7 @@ public enum CombatEngine {
         }
         if combat.aliveEnemies.isEmpty {
             combat.isResolved = true; combat.playerWon = true
-            let lootPool = Array(state.unlockedCommodities)
+            let lootPool = Commodity.allCases.filter(state.unlockedCommodities.contains)
             if !lootPool.isEmpty && state.ship.availableCargoSlots > 0 {
                 let good = lootPool[rng.nextInt(in: 0...(lootPool.count - 1))]
                 combat.lootCargo[good] = min(state.ship.availableCargoSlots, rng.nextInt(in: 4...14))

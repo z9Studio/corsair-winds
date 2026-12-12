@@ -11,15 +11,7 @@ public extension GameController {
         // Same rng seeding as startNewGame, so every loop replays the first one exactly.
         rng = SeededRandom(seed: next.seed &+ 17)
         state = next
-        selectedBuilding = .marketplace
-        activeBuildingModal = nil
-        activeDrawerTab = nil
-        pendingEncounter = nil
-        sailingPlan = nil
-        stagedVoyageState = nil
-        stagedVoyageOutcome = nil
-        isSailingAnimationActive = false
-        workspaceMode = .portHarbor
+        resetSessionUI()
         persistCurrentState()
         SoundEngine.shared.play(.shipBell)
         showToast(title: "Loop \(next.compass?.loop ?? 1)", message: "January 1665. The world repeats; your memory stays.")

@@ -76,15 +76,7 @@ public final class GameController: ObservableObject {
         rng = SeededRandom(seed: seed &+ 17)
         let newState = GameEngine.newGame(mode: mode, difficulty: difficulty, captainID: captainID, customCaptainName: customName, seed: seed)
         state = newState
-        selectedBuilding = .marketplace
-        activeBuildingModal = nil
-        activeDrawerTab = nil
-        pendingEncounter = nil
-        sailingPlan = nil
-        stagedVoyageState = nil
-        stagedVoyageOutcome = nil
-        isSailingAnimationActive = false
-        workspaceMode = .portHarbor
+        resetSessionUI()
         activeSlotID = difficulty.autosaves ? SaveManager.ironmanSlotID : SaveManager.manualSlotIDs[0]
         screen = .playing
         startAudioIfNeeded()
@@ -99,15 +91,7 @@ public final class GameController: ObservableObject {
             state = loaded
             rng = SeededRandom(seed: loaded.seed ^ UInt64(loaded.totalWeeks + 99))
             activeSlotID = slotID
-            selectedBuilding = .marketplace
-            activeBuildingModal = nil
-            activeDrawerTab = nil
-            pendingEncounter = nil
-            sailingPlan = nil
-            stagedVoyageState = nil
-            stagedVoyageOutcome = nil
-            isSailingAnimationActive = false
-            workspaceMode = .portHarbor
+            resetSessionUI()
             screen = .playing
             startAudioIfNeeded()
             SoundEngine.shared.play(.shipBell)
@@ -164,6 +148,7 @@ public final class GameController: ObservableObject {
                 ? "Bought \(quantity) \(commodity.displayName) for \((try EconomyEngine.buy(commodity: commodity, quantity: quantity, state: &current, warehouse: warehouse)).goldFormatted)."
                 : "Sold \(quantity) \(commodity.displayName) for \((try EconomyEngine.sell(commodity: commodity, quantity: quantity, state: &current, warehouse: warehouse)).goldFormatted)."
             state = current
+            if current.difficulty.autosaves { persistCurrentState() }
             SoundEngine.shared.play(.coinTrade)
             showToast(title: buy ? (warehouse ? "Vault Stocked" : "Cargo Loaded") : "Cargo Sold", message: msg)
         } catch {
@@ -215,6 +200,19 @@ public final class GameController: ObservableObject {
         } catch {
             showToast(title: "Save Error", message: error.localizedDescription, isWarning: true)
         }
+    }
+
+    /// Clears every modal, drawer and voyage-in-progress flag before a new session state takes over.
+    func resetSessionUI() {
+            selectedBuilding = .marketplace
+            activeBuildingModal = nil
+            activeDrawerTab = nil
+            pendingEncounter = nil
+            sailingPlan = nil
+            stagedVoyageState = nil
+            stagedVoyageOutcome = nil
+            isSailingAnimationActive = false
+            workspaceMode = .portHarbor
     }
 
     func recordVictoryMeta(for current: GameState) {
