@@ -57,7 +57,7 @@ public extension GameController {
         }
         syncMusicTrack()
         if current.isVictory { recordVictoryMeta(for: current) }
-        if current.difficulty == .ironman { persistCurrentState() }
+        if current.difficulty.autosaves { persistCurrentState() }
         if !summary.isEmpty {
             showToast(title: current.isGameOver ? "Defeat" : "Battle Report", message: summary, isWarning: current.isGameOver)
         }

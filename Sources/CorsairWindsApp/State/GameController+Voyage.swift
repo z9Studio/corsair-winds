@@ -46,7 +46,7 @@ public extension GameController {
         activeBuildingModal = nil
         activeDrawerTab = nil
         workspaceMode = .seaChart
-        if current.difficulty == .ironman { persistCurrentState() }
+        if current.difficulty.autosaves { persistCurrentState() }
 
         var nextState = current
         guard let outcome = VoyageEngine.startVoyage(to: destinationPortID, state: &nextState, rng: &rng) else { return }
@@ -89,6 +89,9 @@ public extension GameController {
         if let spec = nemesisSpec {
             alertTitle = "Nemesis Sighted! \(spec.flagshipName)!"
             subtitle = "\(spec.commanderName) hails your deck via speaking-trumpet: \"\(spec.hailQuote)\""
+        } else if combat.enemies.contains(where: { $0.id == CompassEngine.galleonID }) {
+            alertTitle = "Spanish Silver Fleet!"
+            subtitle = "A silver galleon rides at anchor off \(destName) under two brig escorts. Strike now and her strongroom is yours."
         } else if combat.isFortAssault {
             alertTitle = "Pirate Fortress Ahead!"
             subtitle = "The pirate garrison of \(destName) has spotted your sails and opened battery ports! Lock onto a target once battle begins."
@@ -130,7 +133,7 @@ public extension GameController {
 
         state = nextState
         // Save at the start of the fight so quitting mid-combat cannot undo the ambush in ironman.
-        if nextState.difficulty == .ironman { persistCurrentState() }
+        if nextState.difficulty.autosaves { persistCurrentState() }
         if let storm = outcome.stormMessage {
             SoundEngine.shared.play(.stormThunder)
             showToast(title: "Tropical Squall!", message: storm, isWarning: true)
@@ -162,6 +165,6 @@ public extension GameController {
         if !(nextState.currentPort?.hasBuilding(selectedBuilding) ?? false) {
             selectedBuilding = nextState.currentPort?.buildings.first ?? .marketplace
         }
-        if nextState.difficulty == .ironman { persistCurrentState() }
+        if nextState.difficulty.autosaves { persistCurrentState() }
     }
 }

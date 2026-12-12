@@ -17,13 +17,18 @@ public enum GameMode: String, CaseIterable, Codable, Sendable, Identifiable {
 public enum DifficultyRule: String, CaseIterable, Codable, Sendable, Identifiable {
     case standard
     case ironman
+    case compassLoop
 
     public var id: String { rawValue }
+
+    /// Ironman-style rules: one autosave slot, no manual saves.
+    public var autosaves: Bool { self != .standard }
 
     public var displayName: String {
         switch self {
         case .standard: return "Standard"
         case .ironman: return "Ironman"
+        case .compassLoop: return "Shattered Compass"
         }
     }
 
@@ -31,6 +36,7 @@ public enum DifficultyRule: String, CaseIterable, Codable, Sendable, Identifiabl
         switch self {
         case .standard: return "Manual save slots anytime in port."
         case .ironman: return "Auto-saves every voyage; every storm and raid counts."
+        case .compassLoop: return "2-year time loop. Death or doom rewinds you to 1665 — the world repeats, your memory stays."
         }
     }
 }
@@ -137,14 +143,17 @@ public struct GameState: Codable, Sendable, Equatable {
     public var isVictory: Bool
     public var isGameOver: Bool
     public var gameOverReason: String?
+    public var compass: CompassState?
 
     public var currentYear: Int { 1665 + (totalWeeks / 48) }
     public var currentMonth: Int { ((totalWeeks / 4) % 12) + 1 }
     public var currentWeekOfMonth: Int { (totalWeeks % 4) + 1 }
 
-    public var formattedDate: String {
+    public var formattedDate: String { Self.formatDate(week: totalWeeks) }
+
+    public static func formatDate(week: Int) -> String {
         let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-        return "Wk \(currentWeekOfMonth), \(months[currentMonth - 1]) \(currentYear)"
+        return "Wk \(week % 4 + 1), \(months[(week / 4) % 12]) \(1665 + week / 48)"
     }
 
     public var netWorth: Int {
@@ -209,5 +218,6 @@ extension GameState {
         isVictory = try c.decodeIfPresent(Bool.self, forKey: .isVictory) ?? false
         isGameOver = try c.decodeIfPresent(Bool.self, forKey: .isGameOver) ?? false
         gameOverReason = try c.decodeIfPresent(String.self, forKey: .gameOverReason)
+        compass = try c.decodeIfPresent(CompassState.self, forKey: .compass)
     }
 }

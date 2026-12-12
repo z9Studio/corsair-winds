@@ -96,6 +96,10 @@ public enum GameEngine {
             gameOverReason: nil
         )
 
+        if difficulty == .compassLoop {
+            state.compass = CompassState()
+            ChronicleEngine.applyMarketEvents(state: &state)
+        }
         ShipyardEngine.refreshOffers(state: &state, rng: &rng)
         VoyageEngine.refreshTraderOffers(state: &state, rng: &rng)
         if state.ports[startPortID]?.traderItemOffer == nil {
@@ -153,6 +157,9 @@ public enum GameEngine {
             }
         }
 
+        if let vision = CompassEngine.revealFutureEvent(state: &state) {
+            (bestPortID, bestText) = vision
+        }
         let rumor = AlehouseRumor(
             portID: bestPortID,
             portName: PortCatalog.definition(for: bestPortID).name,

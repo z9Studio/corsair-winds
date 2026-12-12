@@ -198,6 +198,7 @@ public enum CombatEngine {
             let take = min(qty, state.ship.availableCargoSlots)
             if take > 0 { state.ship.cargo[good, default: 0] += take }
         }
+        CompassEngine.claimSilverFleetGems(from: combat, state: &state, rng: &rng)
         var message = "Victory! Claimed \(reward)g in bounties."
         if combat.isFortAssault, let portID = combat.targetPortID {
             state.ports[portID]?.isPirateHeld = false

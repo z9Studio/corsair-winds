@@ -65,12 +65,14 @@ public struct RootView: View {
                     alignment: state.currentAlignment
                 )
                 endgameOverlay(
-                    title: epilogue.honorific,
-                    subtitle: epilogue.chronicle,
+                    title: state.compass == nil ? epilogue.honorific : "The Compass Mends",
+                    subtitle: state.compass.map { "The compass mends. You broke the loop in \($0.loop) lives." } ?? epilogue.chronicle,
                     accent: MaritimeTheme.inkDark,
                     state: state,
                     canContinue: true
                 )
+            } else if state.isGameOver && state.combat == nil, let compass = state.compass {
+                CompassRewindOverlay(controller: controller, state: state, compass: compass)
             } else if state.isGameOver && state.combat == nil {
                 endgameOverlay(
                     title: "Voyage Lost at Sea",
@@ -117,6 +119,7 @@ public struct RootView: View {
                             Button("Keep Sailing Free") {
                                 controller.mutateState { s, rng in
                                     s.isVictory = false
+                                    s.compass = nil
                                     s.mode = .freeTrade
                                     GameEngine.expandToFullCaribbean(state: &s, rng: &rng)
                                     return "All 20 Caribbean ports are now open in Free Trade mode!"

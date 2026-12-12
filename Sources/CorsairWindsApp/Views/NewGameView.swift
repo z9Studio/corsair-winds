@@ -54,11 +54,14 @@ public struct NewGameView: View {
 
                     HStack {
                         Spacer()
-                        Button(selectedDifficulty == .standard ? "Rules: Standard" : "Rules: Ironman") {
-                            selectedDifficulty = selectedDifficulty == .standard ? .ironman : .standard
+                        Button("Rules: \(selectedDifficulty.displayName)") {
+                            // Shattered Compass is Free Trade only, so Story skips it.
+                            let cycle: [DifficultyRule] = mode == .freeTrade ? [.standard, .ironman, .compassLoop] : [.standard, .ironman]
+                            selectedDifficulty = cycle[((cycle.firstIndex(of: selectedDifficulty) ?? 0) + 1) % cycle.count]
                             SoundEngine.shared.play(.coinTrade)
                         }
-                        .buttonStyle(ScrollButtonStyle(selectedDifficulty == .ironman ? .crimson : .parchment))
+                        .buttonStyle(ScrollButtonStyle(selectedDifficulty == .standard ? .parchment : .crimson))
+                        .help(selectedDifficulty.summary)
                     }
                 }
                 .padding(.top, 6)

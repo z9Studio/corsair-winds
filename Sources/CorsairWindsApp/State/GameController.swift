@@ -85,11 +85,11 @@ public final class GameController: ObservableObject {
         stagedVoyageOutcome = nil
         isSailingAnimationActive = false
         workspaceMode = .portHarbor
-        activeSlotID = difficulty == .ironman ? SaveManager.ironmanSlotID : SaveManager.manualSlotIDs[0]
+        activeSlotID = difficulty.autosaves ? SaveManager.ironmanSlotID : SaveManager.manualSlotIDs[0]
         screen = .playing
         startAudioIfNeeded()
         SoundEngine.shared.play(.shipBell)
-        if difficulty == .ironman { persistCurrentState() }
+        if difficulty.autosaves { persistCurrentState() }
         showToast(title: "Anchors Aweigh", message: "Welcome to \(PortCatalog.definition(for: newState.currentPortID).name), \(newState.captainDisplayName)!")
     }
 
@@ -178,7 +178,7 @@ public final class GameController: ObservableObject {
             let msg = try block(&current, &rng)
             state = current
             if current.isVictory { recordVictoryMeta(for: current) }
-            if current.difficulty == .ironman { persistCurrentState() }
+            if current.difficulty.autosaves { persistCurrentState() }
             if let msg, !msg.isEmpty { showToast(title: "Update", message: msg) }
         } catch {
             SoundEngine.shared.play(.errorBuzz)

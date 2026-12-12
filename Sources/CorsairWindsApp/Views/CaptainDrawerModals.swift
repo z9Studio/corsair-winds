@@ -92,6 +92,13 @@ public struct CaptainDrawerModalView: View {
     }
 
     private var logBody: some View {
+        HStack(alignment: .top, spacing: 14) {
+            if let compass = state.compass { CompassVisionsView(state: state, compass: compass).frame(maxWidth: 380) }
+            logEntries
+        }
+    }
+
+    private var logEntries: some View {
         VStack(alignment: .leading, spacing: 6) {
             if !state.story.chronicleEntries.isEmpty {
                 Text("Saga Decisions: \(state.story.chronicleEntries.prefix(2).joined(separator: " • "))")
@@ -192,7 +199,7 @@ public struct CaptainDrawerModalView: View {
                     }
                 }
             } else {
-                Text("Ironman Mode active — your logbook auto-saves every voyage.")
+                Text("\(state.difficulty.displayName) rules active — your logbook auto-saves every voyage.")
                     .font(MaritimeTheme.bodyFont(13, weight: .semibold)).foregroundStyle(MaritimeTheme.inkCrimson)
             }
             Button("Return to Title Screen") {
@@ -230,21 +237,6 @@ public struct CaptainDrawerModalView: View {
                 HandDrawnScrollArrowButton(pointsUp: false, enabled: safePage < maxPage) { pageOffset = min(maxPage, safePage + 1) }.accessibilityLabel("Next Page")
             }
             .padding(.vertical, 2)
-        }
-    }
-
-    private func questProgressText(_ quest: Quest) -> String {
-        switch quest.kind {
-        case .amassWealth: return "Net Worth: \(state.netWorth.goldFormatted) / \(quest.requiredQuantity.goldFormatted) Gold"
-        case .huntPirates, .huntNemesis, .liberatePort: return "Progress: \(quest.progressCount) / \(quest.requiredQuantity)"
-        case .deliverGoods, .deliverDispatch, .gatherIntel: return "Required: \(quest.requiredQuantity)"
-        }
-    }
-
-    private func statLine(_ label: String, _ value: String) -> some View {
-        HStack {
-            Text(label).font(MaritimeTheme.displayFont(13, weight: .bold)).foregroundStyle(MaritimeTheme.inkMuted).frame(width: 135, alignment: .leading)
-            Text(value).font(MaritimeTheme.numberFont(14, weight: .bold)).foregroundStyle(MaritimeTheme.inkDark)
         }
     }
 }

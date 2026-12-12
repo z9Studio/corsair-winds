@@ -58,11 +58,15 @@ public enum EconomyEngine {
     }
 
     public static func tickWeeklyMarkets(state: inout GameState, rng: inout SeededRandom) {
+        let followsChronicle = state.difficulty == .compassLoop
+        if followsChronicle { ChronicleEngine.applyMarketEvents(state: &state) }
         for portID in state.activePortIDs {
             guard var port = state.ports[portID] else { continue }
             let def = PortCatalog.definition(for: portID)
 
-            if port.eventWeeksRemaining > 0 {
+            if followsChronicle {
+                // Events already set from the chronicle above.
+            } else if port.eventWeeksRemaining > 0 {
                 port.eventWeeksRemaining -= 1
                 if port.eventWeeksRemaining == 0 { port.activeEvent = .none }
             } else if !port.isPirateHeld && rng.chance(0.08) {

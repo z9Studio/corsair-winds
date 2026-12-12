@@ -83,6 +83,13 @@ public struct CaptainSidebarView: View {
             .padding(.horizontal, 10)
             .padding(.top, 4)
 
+            if let compass = state.compass {
+                CompassDoomClock(state: state, compass: compass)
+                    .padding(8)
+                    .background(RoundedRectangle(cornerRadius: 6).fill(MaritimeTheme.parchmentLight.opacity(0.85)))
+                    .padding(.horizontal, 10)
+            }
+
             Spacer(minLength: 4)
 
             // Classic bold cobalt-blue hand-outlined MENU lettering above the arched date ribbon

@@ -64,6 +64,19 @@ public enum VoyageEngine {
             )
         }
 
+        if let fleet = CompassEngine.silverFleet(at: destinationPortID, state: state) {
+            state.compass?.lootedFleetIDs.insert(fleet.id)
+            state.combat = CombatEngine.generateSilverFleetBattle(for: fleet, state: state)
+            return VoyageOutcome(
+                destinationPortID: destinationPortID,
+                triggeredCombat: true,
+                stormMessage: stormMessage,
+                customsMessage: nil,
+                monthlyNotes: monthlyNotes,
+                dockingFeePaid: 0
+            )
+        }
+
         if let nemesisQuest = state.activeQuests.first(where: { $0.kind == .huntNemesis && $0.progressCount < $0.requiredQuantity }),
            let spec = nemesisQuest.nemesisSpec,
            destinationPortID == nemesisQuest.targetPortID || rng.chance(0.55) {
@@ -128,6 +141,8 @@ public enum VoyageEngine {
         )
         trimLog(&state)
         checkBankruptcy(&state)
+        CompassEngine.recordArrival(at: destinationPortID, state: &state)
+        CompassEngine.checkLoopEnd(state: &state)
         StoryHarborEncounters.triggerOnArrivalIfEligible(at: destinationPortID, fromCombat: fromCombat, state: &state, rng: &rng)
 
         return VoyageOutcome(
