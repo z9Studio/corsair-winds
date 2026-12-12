@@ -14,6 +14,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [0.10.0] - 2026-12-12 — *Trade Empire & Shattered Compass Update*
+
+### Added
+- **Trade Empire Endgame (Free Trade):**
+  - **Port Charters:** Every free harbor issues `10` shares with escalating prices, weekly dividends (~`20%` a year), a docking-fee waiver and cheaper exports at `3+` shares, and a buyout-proof **majority** at `6+` shares. Open the new **Port Charter** panel from any Marketplace.
+  - **Rival Merchant Houses:** *House Van Doorn*, *Casa Medina*, and *Whitcombe & Sons* grow with your fortune, buy up charters, buy out non-majority stakes, and send privateers to harass captains sailing into their ports. Sinking a privateer plunders the sponsoring house's treasury.
+  - **Merchant Convoys:** Commission up to `5` hired ships on weekly trade routes priced against live markets, with raid and sinking risk that rises on rival-held routes.
+  - **Lord of the Caribbean Victory:** Hold a majority in `60%` of free harbors to claim the title, then keep sailing.
+  - **EMPIRE** sidebar tab with holdings, rival houses, and fleet management, plus a **Voyage Ledger** toast summarizing dividends, convoy results, and rival moves on arrival.
+- **Shattered Compass Rule (Free Trade):** A 96-week time loop toward the fall of Port Royale. A fixed chronicle of market events and three Spanish silver fleets repeats every loop; death or doom rewinds to 1665 while your memories (**Compass Visions** in the Captain's Log) persist. Break the loop with `6` port majorities or `3,000,000g` net worth.
+- **Warehouse ⇄ Market Trading:** Buy from the market straight into your vault and sell straight from it, without using ship cargo space.
+
+### Changed
+- **Bank interest** base rate lowered from `10%` to `4%` a year so idle deposits no longer outpace active play.
+- **Net worth** now counts warehouse goods, charter shares, and convoy ships.
+- **UI polish:** Compact top-right toasts, centered building panels, per-row Buy/Sell scroll controls, compact Captain's Drawer panels, and balanced market dialogue text sizes.
+
+### Fixed
+- **Buy/sell gold loop:** Removed the instant buy-price lift; dealers now pay `85%` of the posted price, so same-port round trips always lose.
+- **Save resilience:** Top-level `GameState` fields decode with defaults so older saves keep loading; Ironman now saves at combat start and surfaces save errors.
+- **Victory records:** Victories reached on arrival are now recorded to the captain meta profile.
+- Warehouse informant raids check every owned port; the Alehouse only charges when a rumor is delivered.
+
+---
+
 ## [0.9.1] - 2026-12-09 — *Sea Chart Readability & Polish Patch*
 
 ### Changed
@@ -50,6 +75,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Automated CI/CD & Universal macOS Packaging:**
   - GitHub Actions `CI` workflow (`macos-15`, Swift 6 build, `verify_limits.sh`, and 22-test suite) and tag-driven `Release` workflow publishing Universal (`arm64` + `x86_64`) `.dmg`, `.zip`, and `SHA256SUMS.txt` artifacts.
 
-[Unreleased]: https://github.com/z9Studio/corsair-winds/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/z9Studio/corsair-winds/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/z9Studio/corsair-winds/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/z9Studio/corsair-winds/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/z9Studio/corsair-winds/releases/tag/v0.9.0

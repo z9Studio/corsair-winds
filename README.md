@@ -11,10 +11,10 @@
 [![Platform](https://img.shields.io/badge/platform-macOS%2014%2B%20Universal-1d1d1f?style=flat-square&logo=apple&logoColor=white)](#requirements--quick-start)
 [![Swift](https://img.shields.io/badge/Swift-6.0%20Strict%20Concurrency-F05138?style=flat-square&logo=swift&logoColor=white)](#architecture)
 [![Dependencies](https://img.shields.io/badge/dependencies-zero%20external-2ea44f?style=flat-square)](#architecture)
-[![Tests](https://img.shields.io/badge/tests-22%2F22%20passing-0e8a16?style=flat-square)](#testing--engineering-discipline)
+[![Tests](https://img.shields.io/badge/tests-41%2F41%20passing-0e8a16?style=flat-square)](#testing--engineering-discipline)
 [![License](https://img.shields.io/badge/license-MIT-0969da?style=flat-square)](LICENSE)
 
-[**Visual Showcase**](#visual-showcase) · [**The Shattered Compass Saga**](#the-shattered-compass-conspiracy) · [**Captains**](#playable-captains--arch-nemeses) · [**Fleet & Ordnance**](#flagship-classes--special-ordnance) · [**Economy**](#living-caribbean-economy) · [**Quick Start**](#requirements--quick-start) · [**Changelog**](CHANGELOG.md)
+[**Visual Showcase**](#visual-showcase) · [**The Shattered Compass Saga**](#the-shattered-compass-conspiracy) · [**Captains**](#playable-captains--arch-nemeses) · [**Fleet & Ordnance**](#flagship-classes--special-ordnance) · [**Economy**](#living-caribbean-economy) · [**Trade Empire**](#trade-empire--the-shattered-compass-loop) · [**Quick Start**](#requirements--quick-start) · [**Changelog**](CHANGELOG.md)
 
 </div>
 
@@ -28,6 +28,7 @@
 - **48-Chapter Branching Campaign (*The Shattered Compass Conspiracy*):** Six playable captains, each with an original 8-chapter, 3-act political & naval thriller, covert tavern contacts, **Crown / Merchant / Corsair** moral-strategic choices, and **18 literary epilogues**.
 - **Curved Open-Water Sea Lanes & Mid-Voyage Intercepts:** Custom maritime waypoint routing across Caribbean passages (`Space` toggles `1x`/`2x` sailing speed) with pirate ambushes, fortress blockades, and speaking-trumpet hails from your personal **Arch-Nemesis**.
 - **Tactical Real-Time Broadsides:** Explicit manual target lock, per-gun brass silhouette reload sweeps, 4-stage progressive tattered-sail hull wear, right-edge curled parchment hull gauge, and impact-synchronized **Fire Pots**, **Chain Shot**, and **Sun-Idol Bombs**.
+- **Trade Empire Endgame:** Buy port charters, outbid three rival merchant houses, run hired convoys, and rule as **Lord of the Caribbean** — or relive a **96-week Shattered Compass time loop** where only your memories survive.
 - **Procedural Multi-Voice Orchestra & Synthesized Maritime Foley:** Live `AVAudioUnitSampler` 6-voice Caribbean scores paired with real-time PCM synthesis for cannon thunder, ocean swells, mechanical typewriter ticks, and double-strike bronze harbor bells.
 
 ---
@@ -115,21 +116,31 @@ Every mounted cannon occupies **5 cargo slots** (`1 Cannon = 5 Crates`) and incu
 
 - **10 Tiered Commodities:** *Fish*, *Cotton*, *Timber*, *Cocoa*, *Sugar* (early trade); *Arms*, *Textiles* (charter progression); *Tobacco*, *Wine* (high-margin contraband when banned); and *Gems* (unlocked by liberating pirate bastions).
 - **Dynamic Supply, Demand & Regional Events:** Buying tightens local supply and lifts prices; dumping floods markets. Weekly mean reversion interacts with live harbor events (*Hurricane*, *Blockade*, *Festival*, *Naval War*, *Merchant Boom*, *Harvest Surplus*).
-- **Banking, Moneylenders, Warehouses & Contraband:** Compound bank deposits (`10%+` APY, unplunderable at sea), `2x` net-worth credit lines, `250`-crate stone warehouses (`1.5%/mo` upkeep with informant raid risk on hoarded contraband), and **Standard** vs. **Ironman** auto-save rules.
+- **Banking, Moneylenders, Warehouses & Contraband:** Compound bank deposits (`4%+` APY, unplunderable at sea), `2x` net-worth credit lines, `250`-crate stone warehouses (`1.5%/mo` upkeep, direct market buy/sell from the vault, informant raid risk on hoarded contraband), and **Standard**, **Ironman**, and **Shattered Compass** rules.
+
+---
+
+## Trade Empire & the Shattered Compass Loop
+
+- **Port Charters:** Each free harbor has `10` shares. Shares pay weekly dividends; `3+` waive docking fees and cheapen exports; `6+` is a buyout-proof majority. Open **Port Charter** from any Marketplace.
+- **Rival Houses:** *House Van Doorn*, *Casa Medina*, and *Whitcombe & Sons* grow as you grow, buy out your minority stakes, and sponsor privateers around their ports.
+- **Merchant Convoys:** Up to `5` hired ships run weekly routes on live prices — and get raided on rival lanes.
+- **Lord of the Caribbean:** Hold majorities in `60%` of free harbors to win, then keep sailing. Track everything in the **EMPIRE** sidebar tab.
+- **Shattered Compass (Free Trade rule):** Port Royale falls in `96` weeks. Market events and three Spanish silver fleets repeat every loop; death or doom rewinds to 1665, but **Compass Visions** you learn at docks and taverns persist. Break the loop with `6` majorities or `3,000,000g`.
 
 ---
 
 ## Requirements & Quick Start
 
 - **macOS 14.0+** (Sonoma or newer — **Universal Binary** for Apple Silicon & Intel)
-- **Prebuilt Installer:** Grab the latest **`CorsairWinds-v0.9.1-macOS-universal.dmg`** directly from [**GitHub Releases**](https://github.com/z9Studio/corsair-winds/releases), or build from source with **Swift 6.0+**:
+- **Prebuilt Installer:** Grab the latest **`CorsairWinds-v0.10.0-macOS-universal.dmg`** directly from [**GitHub Releases**](https://github.com/z9Studio/corsair-winds/releases), or build from source with **Swift 6.0+**:
 
 ```bash
 # Clone the repository
 git clone https://github.com/z9Studio/corsair-winds.git
 cd corsair-winds
 
-# Run the full 22-test simulation, narrative, route-planning & asset suite
+# Run the full 41-test simulation, narrative, route-planning & asset suite
 swift test
 
 # Launch directly from source
