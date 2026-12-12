@@ -85,13 +85,18 @@ public enum FinanceEngine {
         state.warehouse.ownedPortIDs.insert(state.currentPortID)
     }
 
-    public static func storeInWarehouse(commodity: Commodity, quantity: Int, state: inout GameState) throws {
+    /// Throws unless the player owns a warehouse here with room for `quantity` more crates.
+    static func requireWarehouseSpace(_ quantity: Int, state: GameState) throws {
         guard state.currentPort?.hasBuilding(.warehouse) == true else { throw FinanceError.buildingUnavailable }
         guard state.warehouse.ownedPortIDs.contains(state.currentPortID) else { throw FinanceError.warehouseNotOwned }
+        guard state.warehouse.usedCapacity(in: state.currentPortID) + quantity <= WarehouseState.capacityPerPort else { throw FinanceError.warehouseFull }
+    }
+
+    public static func storeInWarehouse(commodity: Commodity, quantity: Int, state: inout GameState) throws {
+        try requireWarehouseSpace(0, state: state)
         guard quantity > 0 else { throw FinanceError.invalidAmount }
         guard state.ship.quantity(of: commodity) >= quantity else { throw FinanceError.insufficientShipCargo }
-        let used = state.warehouse.usedCapacity(in: state.currentPortID)
-        guard used + quantity <= WarehouseState.capacityPerPort else { throw FinanceError.warehouseFull }
+        try requireWarehouseSpace(quantity, state: state)
 
         let left = state.ship.quantity(of: commodity) - quantity
         if left > 0 { state.ship.cargo[commodity] = left } else { state.ship.cargo.removeValue(forKey: commodity) }
@@ -99,8 +104,7 @@ public enum FinanceEngine {
     }
 
     public static func retrieveFromWarehouse(commodity: Commodity, quantity: Int, state: inout GameState) throws {
-        guard state.currentPort?.hasBuilding(.warehouse) == true else { throw FinanceError.buildingUnavailable }
-        guard state.warehouse.ownedPortIDs.contains(state.currentPortID) else { throw FinanceError.warehouseNotOwned }
+        try requireWarehouseSpace(0, state: state)
         guard quantity > 0 else { throw FinanceError.invalidAmount }
         let stored = state.warehouse.quantity(of: commodity, in: state.currentPortID)
         guard stored >= quantity else { throw FinanceError.insufficientStoredGoods }

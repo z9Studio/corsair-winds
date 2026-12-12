@@ -100,4 +100,30 @@ struct EconomyAndFinanceTests {
         }
         #expect(seizedCount > 5)
     }
+
+    @Test("Net worth counts goods stored in warehouses")
+    func netWorthCountsWarehouseGoods() {
+        var state = GameEngine.newGame(mode: .freeTrade, difficulty: .standard, captainID: .rowan, seed: 42)
+        let before = state.netWorth
+        state.warehouse.goodsByPort["havana", default: [:]][.sugar] = 10
+        #expect(state.netWorth == before + 10 * ((Commodity.sugar.minPrice + Commodity.sugar.maxPrice) / 2))
+    }
+
+    @Test("Market trades straight into and out of an owned warehouse, bypassing the hold")
+    func warehouseMarketTrade() throws {
+        var state = GameEngine.newGame(mode: .freeTrade, difficulty: .standard, captainID: .rowan, seed: 42)
+        state.gold = 500_000
+        #expect(throws: (any Error).self) { try EconomyEngine.buy(commodity: .sugar, quantity: 5, state: &state, warehouse: true) }
+        state.ports[state.currentPortID]?.buildings.append(.warehouse)
+        try FinanceEngine.buyWarehouse(state: &state)
+        let hold = state.ship.cargo
+        _ = try EconomyEngine.buy(commodity: .sugar, quantity: 5, state: &state, warehouse: true)
+        #expect(state.warehouse.quantity(of: .sugar, in: state.currentPortID) == 5)
+        #expect(state.ship.cargo == hold)
+        _ = try EconomyEngine.sell(commodity: .sugar, quantity: 5, state: &state, warehouse: true)
+        #expect(state.warehouse.quantity(of: .sugar, in: state.currentPortID) == 0)
+        #expect(throws: (any Error).self) { try EconomyEngine.sell(commodity: .sugar, quantity: 1, state: &state, warehouse: true) }
+        state.warehouse.goodsByPort[state.currentPortID, default: [:]][.cotton] = WarehouseState.capacityPerPort - 2
+        #expect(throws: FinanceError.warehouseFull) { try EconomyEngine.buy(commodity: .sugar, quantity: 5, state: &state, warehouse: true) }
+    }
 }

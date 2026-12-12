@@ -9,6 +9,7 @@ public struct WarehouseView: View {
     var onClose: (() -> Void)?
 
     @State private var quantities: [Commodity: Int] = [:]
+    @State private var marketQuantities: [Commodity: Int] = [:]
     @State private var speech: String = ""
 
     public init(controller: GameController, state: GameState, onClose: (() -> Void)? = nil) {
@@ -28,6 +29,7 @@ public struct WarehouseView: View {
         .onAppear { resetSpeech() }
         .onChange(of: state.currentPortID) { _, _ in
             quantities = [:]
+            marketQuantities = [:]
             resetSpeech()
         }
     }
@@ -61,7 +63,7 @@ public struct WarehouseView: View {
                 .frame(maxWidth: .infinity, alignment: .topLeading)
             }
         }
-        .frame(width: 710)
+        .frame(width: ownsHere ? 900 : 710)
         .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -93,7 +95,7 @@ public struct WarehouseView: View {
                 ownedTransferLedger
             }
         }
-        .frame(width: ownsHere ? 710 : 520)
+        .frame(width: ownsHere ? 900 : 520)
         .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -102,10 +104,13 @@ public struct WarehouseView: View {
 
         return VStack(spacing: 6) {
             HStack(spacing: 0) {
-                Text("Commodity").frame(width: 185, alignment: .leading)
-                Text("On Ship").frame(width: 85, alignment: .trailing)
-                Text("In Vault").frame(width: 85, alignment: .trailing)
+                Text("Commodity").frame(width: 150, alignment: .leading)
+                Text("On Ship").frame(width: 62, alignment: .trailing)
+                Text("In Vault").frame(width: 62, alignment: .trailing)
+                Text("Price").frame(width: 62, alignment: .trailing)
                 Spacer()
+                Text("Ship ⇄ Vault").frame(width: TradeActionControl.width)
+                Text("Vault ⇄ Market").frame(width: TradeActionControl.width)
             }
             .font(MaritimeTheme.bodyFont(13, weight: .bold))
             .foregroundStyle(MaritimeTheme.inkMuted)
@@ -115,14 +120,19 @@ public struct WarehouseView: View {
                 let vaultQty = state.warehouse.quantity(of: good, in: state.currentPortID)
                 let maxLoad = min(vaultQty, state.ship.availableCargoSlots)
                 let maxStore = min(shipQty, freeVault)
+                let entry = state.currentPort?.hasBuilding(.marketplace) == true ? state.currentPort?.market[good] : nil
+                let buyPrice = entry.map { EconomyEngine.effectiveBuyPrice(state: state, commodity: good, basePrice: $0.price) } ?? 0
+                let maxBuy = entry.map { min($0.stock, freeVault, state.gold / max(1, buyPrice)) } ?? 0
+                let tradable = entry != nil && state.unlockedCommodities.contains(good)
                 HStack(spacing: 0) {
                     HStack(spacing: 8) {
                         ArtImageView(good.artKey, fallbackSymbol: "shippingbox.fill").frame(width: 24, height: 24).clipShape(RoundedRectangle(cornerRadius: 4)).allowsHitTesting(false)
                         Text(good.displayName).font(MaritimeTheme.displayFont(13.5, weight: .bold)).foregroundStyle(MaritimeTheme.inkDark)
                     }
-                    .frame(width: 185, alignment: .leading)
-                    Text("\(shipQty)").font(MaritimeTheme.numberFont(13, weight: .bold)).foregroundStyle(shipQty > 0 ? MaritimeTheme.inkDark : MaritimeTheme.inkMuted).frame(width: 85, alignment: .trailing)
-                    Text("\(vaultQty)").font(MaritimeTheme.numberFont(13, weight: .bold)).foregroundStyle(vaultQty > 0 ? MaritimeTheme.inkEmerald : MaritimeTheme.inkMuted).frame(width: 85, alignment: .trailing)
+                    .frame(width: 150, alignment: .leading)
+                    Text("\(shipQty)").font(MaritimeTheme.numberFont(13, weight: .bold)).foregroundStyle(shipQty > 0 ? MaritimeTheme.inkDark : MaritimeTheme.inkMuted).frame(width: 62, alignment: .trailing)
+                    Text("\(vaultQty)").font(MaritimeTheme.numberFont(13, weight: .bold)).foregroundStyle(vaultQty > 0 ? MaritimeTheme.inkEmerald : MaritimeTheme.inkMuted).frame(width: 62, alignment: .trailing)
+                    Text(entry.map { "\($0.price)g" } ?? "—").font(MaritimeTheme.numberFont(13, weight: .bold)).foregroundStyle(MaritimeTheme.inkDark).frame(width: 62, alignment: .trailing)
                     Spacer()
                     TradeActionControl(
                         qty: Binding(get: { quantities[good, default: 1] }, set: { quantities[good] = $0 }),
@@ -133,6 +143,14 @@ public struct WarehouseView: View {
                         step: max(maxLoad, maxStore) >= 40 ? 5 : 1,
                         onBuy: { transfer(toVault: false, good: good, quantity: $0) },
                         onSell: { transfer(toVault: true, good: good, quantity: $0) }
+                    )
+                    TradeActionControl(
+                        qty: Binding(get: { marketQuantities[good, default: 1] }, set: { marketQuantities[good] = $0 }),
+                        maxBuy: tradable ? maxBuy : 0,
+                        maxSell: entry != nil ? vaultQty : 0,
+                        step: max(maxBuy, vaultQty) >= 40 ? 5 : 1,
+                        onBuy: { controller.performTrade(buy: true, commodity: good, quantity: $0, warehouse: true) },
+                        onSell: { controller.performTrade(buy: false, commodity: good, quantity: $0, warehouse: true) }
                     )
                 }
             }
@@ -165,7 +183,7 @@ public struct WarehouseView: View {
 
     private func resetSpeech() {
         speech = ownsHere
-            ? "Your \(portName) vaults stand guarded day and night, Captain. Click any quantity box to stash or load cargo!"
+            ? "Your \(portName) vaults stand guarded day and night, Captain. Stash or load cargo, or trade with the market straight from the vault!"
             : "Looking for private stone vaults in \(portName), Captain? For 12,000 Gold you can stockpile 250 crates off your deck and wait for peak market surges."
     }
 

@@ -158,7 +158,8 @@ public struct GameState: Codable, Sendable, Equatable {
 
     public var netWorth: Int {
         let shipValue = ship.shipClass.basePrice / 2 + ship.cannons * PlayerShip.cannonSellPrice
-        let cargoValue = ship.cargo.reduce(0) { acc, pair in
+        let stored = warehouse.goodsByPort.values.flatMap { $0 }
+        let cargoValue = (Array(ship.cargo) + stored).reduce(0) { acc, pair in
             let avgPrice = (pair.key.minPrice + pair.key.maxPrice) / 2
             return acc + pair.value * avgPrice
         }

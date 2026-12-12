@@ -157,15 +157,15 @@ public final class GameController: ObservableObject {
         }
     }
 
-    public func performTrade(buy: Bool, commodity: Commodity, quantity: Int) {
+    public func performTrade(buy: Bool, commodity: Commodity, quantity: Int, warehouse: Bool = false) {
         guard var current = state else { return }
         do {
             let msg = buy
-                ? "Bought \(quantity) \(commodity.displayName) for \((try EconomyEngine.buy(commodity: commodity, quantity: quantity, state: &current)).goldFormatted)."
-                : "Sold \(quantity) \(commodity.displayName) for \((try EconomyEngine.sell(commodity: commodity, quantity: quantity, state: &current)).goldFormatted)."
+                ? "Bought \(quantity) \(commodity.displayName) for \((try EconomyEngine.buy(commodity: commodity, quantity: quantity, state: &current, warehouse: warehouse)).goldFormatted)."
+                : "Sold \(quantity) \(commodity.displayName) for \((try EconomyEngine.sell(commodity: commodity, quantity: quantity, state: &current, warehouse: warehouse)).goldFormatted)."
             state = current
             SoundEngine.shared.play(.coinTrade)
-            showToast(title: buy ? "Cargo Loaded" : "Cargo Sold", message: msg)
+            showToast(title: buy ? (warehouse ? "Vault Stocked" : "Cargo Loaded") : "Cargo Sold", message: msg)
         } catch {
             SoundEngine.shared.play(.errorBuzz)
             showToast(title: "Trade Blocked", message: error.localizedDescription, isWarning: true)
