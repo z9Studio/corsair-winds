@@ -63,6 +63,7 @@ public enum EconomyEngine {
         for portID in state.activePortIDs {
             guard var port = state.ports[portID] else { continue }
             let def = PortCatalog.definition(for: portID)
+            let exportBoost = EmpireEngine.exportStockBoost(for: portID, state: state)
 
             if followsChronicle {
                 // Events already set from the chronicle above.
@@ -78,7 +79,7 @@ public enum EconomyEngine {
             for good in Commodity.allCases {
                 guard var entry = port.market[good] else { continue }
                 entry.previousPrice = entry.price
-                let equilibrium = equilibriumStock(for: good, definition: def, event: port.activeEvent)
+                let equilibrium = equilibriumStock(for: good, definition: def, event: port.activeEvent, exportBoost: exportBoost)
                 let delta = Int((Double(equilibrium - entry.stock) * 0.32).rounded())
                 let jitter = rng.nextInt(in: -8...8)
                 entry.stock = max(4, min(entry.maxStock, entry.stock + delta + jitter))
@@ -178,9 +179,9 @@ public enum EconomyEngine {
         return totalEarned
     }
 
-    private static func equilibriumStock(for good: Commodity, definition: PortDefinition, event: RegionalEventKind) -> Int {
+    private static func equilibriumStock(for good: Commodity, definition: PortDefinition, event: RegionalEventKind, exportBoost: Double) -> Int {
         var factor = 0.58
-        if definition.exports.contains(good) { factor = 0.86 }
+        if definition.exports.contains(good) { factor = 0.86 * exportBoost }
         if definition.imports.contains(good) { factor = 0.30 }
         if event == .harvestSurplus && (good == .sugar || good == .cotton || good == .cocoa) { factor = 0.96 }
         if event == .blockade && (good == .arms || good == .wine || good == .tobacco) { factor = 0.14 }

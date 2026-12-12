@@ -28,7 +28,7 @@ public enum FinanceError: Error, LocalizedError, Equatable, Sendable {
 
 public enum FinanceEngine {
     public static func annualBankRate(for state: GameState) -> Double {
-        var rate = 0.10
+        var rate = 0.04
         if state.ownedItems.contains(.ringOfGoodFortune) { rate *= 1.20 }
         if state.ownedItems.contains(.merchantsSeal) { rate *= 1.50 }
         rate *= StoryEngine.bankYieldMultiplier(for: state)
@@ -148,7 +148,7 @@ public enum FinanceEngine {
         return notes
     }
 
-    private static func deductUpkeep(_ amount: Int, state: inout GameState) {
+    static func deductUpkeep(_ amount: Int, state: inout GameState) {
         if state.gold >= amount {
             state.gold -= amount
             return

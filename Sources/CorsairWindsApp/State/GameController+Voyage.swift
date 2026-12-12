@@ -92,6 +92,9 @@ public extension GameController {
         } else if combat.enemies.contains(where: { $0.id == CompassEngine.galleonID }) {
             alertTitle = "Spanish Silver Fleet!"
             subtitle = "A silver galleon rides at anchor off \(destName) under two brig escorts. Strike now and her strongroom is yours."
+        } else if let house = EmpireEngine.privateerHouse(of: combat) {
+            alertTitle = combat.title
+            subtitle = "Privateers flying \(house.displayName) colors close on you off \(destName). Sink them and the house pays the bounty."
         } else if combat.isFortAssault {
             alertTitle = "Pirate Fortress Ahead!"
             subtitle = "The pirate garrison of \(destName) has spotted your sails and opened battery ports! Lock onto a target once battle begins."
@@ -160,11 +163,12 @@ public extension GameController {
             SoundEngine.shared.play(.errorBuzz)
             showToast(title: "Customs Seizure!", message: customs, isWarning: true)
         } else if !outcome.monthlyNotes.isEmpty {
-            showToast(title: "Monthly Ledger", message: outcome.monthlyNotes.joined(separator: " "))
+            showToast(title: "Voyage Ledger", message: outcome.monthlyNotes.joined(separator: " "))
         }
         if !(nextState.currentPort?.hasBuilding(selectedBuilding) ?? false) {
             selectedBuilding = nextState.currentPort?.buildings.first ?? .marketplace
         }
+        if nextState.isVictory { recordVictoryMeta(for: nextState) }
         if nextState.difficulty.autosaves { persistCurrentState() }
     }
 }

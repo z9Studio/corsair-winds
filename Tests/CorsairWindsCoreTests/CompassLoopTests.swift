@@ -124,7 +124,7 @@ struct CompassLoopTests {
         #expect(state.combat?.title != "Spanish Silver Fleet")
     }
 
-    @Test("Reaching 750k net worth before the doom week breaks the loop")
+    @Test("Reaching the 3M net worth goal before the doom week breaks the loop")
     func wealthBreaksLoop() {
         var rng = SeededRandom(seed: 5)
         var state = loopGame()

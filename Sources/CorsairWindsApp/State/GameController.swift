@@ -16,7 +16,7 @@ public enum WorkspaceMode: Equatable {
 }
 
 public enum CaptainDrawerTab: String, CaseIterable, Identifiable, Equatable {
-    case tasks, log, items, cargo, ship, menu
+    case tasks, log, items, cargo, ship, empire, menu
     public var id: String { rawValue }
 }
 

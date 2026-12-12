@@ -39,9 +39,11 @@ public enum VoyageEngine {
 
         let weeksElapsed = PortCatalog.distance(from: state.currentPortID, to: destinationPortID) > 0.55 ? 2 : 1
         var monthlyNotes: [String] = []
+        var empireReport = EmpireWeekReport()
         for _ in 0..<weeksElapsed {
             state.totalWeeks += 1
             EconomyEngine.tickWeeklyMarkets(state: &state, rng: &rng)
+            empireReport.add(EmpireEngine.tickWeek(state: &state, rng: &rng))
             if state.totalWeeks % 4 == 0 {
                 monthlyNotes.append(contentsOf: FinanceEngine.applyMonthlySettlement(state: &state, rng: &rng))
                 ShipyardEngine.refreshOffers(state: &state, rng: &rng)
@@ -49,6 +51,10 @@ public enum VoyageEngine {
             }
         }
 
+        if let summary = empireReport.summary {
+            monthlyNotes.append(summary)
+            state.eventLog.insert(GameLogEntry(week: state.totalWeeks, title: "Empire Ledger", message: summary, category: .finance), at: 0)
+        }
         let stormMessage = resolveStormIfAny(state: &state, rng: &rng)
 
         if destination.isPirateHeld {
@@ -81,6 +87,18 @@ public enum VoyageEngine {
            let spec = nemesisQuest.nemesisSpec,
            destinationPortID == nemesisQuest.targetPortID || rng.chance(0.55) {
             state.combat = CombatEngine.generateNemesisBattle(for: nemesisQuest, spec: spec, destinationPortID: destinationPortID, state: state, rng: &rng)
+            return VoyageOutcome(
+                destinationPortID: destinationPortID,
+                triggeredCombat: true,
+                stormMessage: stormMessage,
+                customsMessage: nil,
+                monthlyNotes: monthlyNotes,
+                dockingFeePaid: 0
+            )
+        }
+
+        if let house = EmpireEngine.privateerHouse(at: destinationPortID, state: state), rng.chance(EmpireEngine.privateerChance) {
+            state.combat = CombatEngine.generatePrivateerBattle(for: house, state: state)
             return VoyageOutcome(
                 destinationPortID: destinationPortID,
                 triggeredCombat: true,
@@ -127,7 +145,7 @@ public enum VoyageEngine {
 
         let baseFee = state.ports[destinationPortID]?.dockingFee ?? 40
         let discountedFee = max(5, Int((Double(baseFee) * StoryEngine.dockingFeeMultiplier(for: state)).rounded()))
-        let fee = min(state.gold, discountedFee)
+        let fee = EmpireEngine.waivesDockingFee(at: destinationPortID, state: state) ? 0 : min(state.gold, discountedFee)
         state.gold -= fee
 
         let customs = EconomyEngine.runCustomsInspection(state: &state, rng: &rng)
@@ -143,6 +161,7 @@ public enum VoyageEngine {
         checkBankruptcy(&state)
         CompassEngine.recordArrival(at: destinationPortID, state: &state)
         CompassEngine.checkLoopEnd(state: &state)
+        EmpireEngine.checkLordVictory(state: &state)
         StoryHarborEncounters.triggerOnArrivalIfEligible(at: destinationPortID, fromCombat: fromCombat, state: &state, rng: &rng)
 
         return VoyageOutcome(

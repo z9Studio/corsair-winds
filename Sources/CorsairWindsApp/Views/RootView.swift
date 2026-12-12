@@ -65,8 +65,9 @@ public struct RootView: View {
                     alignment: state.currentAlignment
                 )
                 endgameOverlay(
-                    title: state.compass == nil ? epilogue.honorific : "The Compass Mends",
-                    subtitle: state.compass.map { "The compass mends. You broke the loop in \($0.loop) lives." } ?? epilogue.chronicle,
+                    title: state.compass != nil ? "The Compass Mends" : (state.empire.lordDeclared ? "Lord of the Caribbean" : epilogue.honorific),
+                    subtitle: state.compass.map { "The compass mends. You broke the loop in \($0.loop) lives." }
+                        ?? (state.empire.lordDeclared ? "Your charters command the harbors of the Caribbean. Rival houses bow, and every cargo pays you tribute." : epilogue.chronicle),
                     accent: MaritimeTheme.inkDark,
                     state: state,
                     canContinue: true

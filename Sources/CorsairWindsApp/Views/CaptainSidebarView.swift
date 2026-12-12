@@ -64,6 +64,9 @@ public struct CaptainSidebarView: View {
                 sidebarScrollRow(tab: .items, title: "ITEMS", iconArt: "item_relic")
                 sidebarScrollRow(tab: .cargo, title: "CARGO", iconArt: "item_smuggler_crate")
                 sidebarScrollRow(tab: .ship, title: "SHIP", iconArt: state.ship.shipClass.artKey)
+                if EmpireEngine.isActive(state) {
+                    sidebarScrollRow(tab: .empire, title: "EMPIRE", iconArt: "item_merchants_seal")
+                }
             }
             .padding(.horizontal, 11)
             .padding(.vertical, 12)

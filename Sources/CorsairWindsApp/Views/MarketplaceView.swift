@@ -10,6 +10,7 @@ public struct MarketplaceView: View {
 
     @State private var quantities: [Commodity: Int] = [:]
     @State private var merchantSpeech: String = ""
+    @State private var showCharter = false
 
     public init(controller: GameController, state: GameState, onClose: (() -> Void)? = nil) {
         self.controller = controller
@@ -22,12 +23,17 @@ public struct MarketplaceView: View {
 
     public var body: some View {
         VStack(spacing: 8) {
-            topMerchantBox
-            bottomMarketLedgerBox
+            if showCharter {
+                PortCharterView(controller: controller, state: state) { showCharter = false }
+            } else {
+                topMerchantBox
+                bottomMarketLedgerBox
+            }
         }
         .onAppear { resetSpeech() }
         .onChange(of: state.currentPortID) { _, _ in
             quantities = [:]
+            showCharter = false
             resetSpeech()
         }
     }
@@ -43,6 +49,9 @@ public struct MarketplaceView: View {
                         Spacer()
                         ScrollRibbonHeader(title: "\(portDef.name) Market", fontSize: 16.5, minWidth: 210, arched: false)
                         Spacer()
+                        if EmpireEngine.charterPortIDs(state).contains(state.currentPortID) && EmpireEngine.isActive(state) {
+                            Button("Port Charter") { showCharter = true }.buttonStyle(ScrollButtonStyle(.parchment, compact: true))
+                        }
                     }
                     TypewriterDialogueView(merchantSpeech, fontSize: 14)
                     Text("Set a quantity with − / +, then press Buy or Sell. Click the number for Max.")

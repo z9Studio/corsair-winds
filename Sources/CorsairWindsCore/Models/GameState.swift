@@ -144,6 +144,7 @@ public struct GameState: Codable, Sendable, Equatable {
     public var isGameOver: Bool
     public var gameOverReason: String?
     public var compass: CompassState?
+    public var empire: EmpireState = EmpireState()
 
     public var currentYear: Int { 1665 + (totalWeeks / 48) }
     public var currentMonth: Int { ((totalWeeks / 4) % 12) + 1 }
@@ -163,7 +164,7 @@ public struct GameState: Codable, Sendable, Equatable {
             let avgPrice = (pair.key.minPrice + pair.key.maxPrice) / 2
             return acc + pair.value * avgPrice
         }
-        return gold + bankBalance + shipValue + cargoValue - debt
+        return gold + bankBalance + shipValue + cargoValue + EmpireEngine.assetValue(of: self) - debt
     }
 
     public var currentPort: PortState? {
@@ -220,5 +221,6 @@ extension GameState {
         isGameOver = try c.decodeIfPresent(Bool.self, forKey: .isGameOver) ?? false
         gameOverReason = try c.decodeIfPresent(String.self, forKey: .gameOverReason)
         compass = try c.decodeIfPresent(CompassState.self, forKey: .compass)
+        empire = try c.decodeIfPresent(EmpireState.self, forKey: .empire) ?? EmpireState()
     }
 }

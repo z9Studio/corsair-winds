@@ -48,9 +48,9 @@ struct EconomyAndFinanceTests {
         var clara = GameEngine.newGame(mode: .story, difficulty: .standard, captainID: .clara, seed: 7)
         clara.gold = 100_000
         try FinanceEngine.deposit(amount: 60_000, state: &clara)
-        #expect(abs(FinanceEngine.annualBankRate(for: clara) - 0.12) < 0.001)
+        #expect(abs(FinanceEngine.annualBankRate(for: clara) - 0.048) < 0.001)
         clara.ownedItems.insert(.merchantsSeal)
-        #expect(abs(FinanceEngine.annualBankRate(for: clara) - 0.18) < 0.001)
+        #expect(abs(FinanceEngine.annualBankRate(for: clara) - 0.072) < 0.001)
 
         var mateo = GameEngine.newGame(mode: .story, difficulty: .standard, captainID: .mateo, seed: 8)
         #expect(abs(FinanceEngine.monthlyLoanRate(for: mateo) - 0.05) < 0.001)

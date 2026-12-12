@@ -2,7 +2,8 @@ import Foundation
 
 /// The Shattered Compass loop: memory, silver fleets, doom, rewind and the way out.
 public enum CompassEngine {
-    public static let victoryNetWorth = 750_000
+    public static let victoryNetWorth = 3_000_000
+    public static let victoryMajorities = 6
     public static let doomReason = "Port Royale falls. The Syndicate's powder vaults beneath the harbor tear the town apart."
     public static let galleonID = "silver_galleon"
 
@@ -39,10 +40,11 @@ public enum CompassEngine {
         }
     }
 
-    /// Ends the loop on arrival: the wealth goal breaks it, the doom week shatters it.
+    /// Ends the loop on arrival: the wealth or charter goal breaks it, the doom week shatters it.
     static func checkLoopEnd(state: inout GameState) {
         guard state.compass != nil, !state.isGameOver, !state.isVictory else { return }
-        if state.totalWeeks < ChronicleEngine.loopWeeks && state.netWorth >= victoryNetWorth {
+        if state.totalWeeks < ChronicleEngine.loopWeeks
+            && (state.netWorth >= victoryNetWorth || EmpireEngine.majorityPortIDs(state).count >= victoryMajorities) {
             state.isVictory = true
         } else if state.totalWeeks >= ChronicleEngine.loopWeeks {
             state.isGameOver = true

@@ -21,6 +21,7 @@ public struct CaptainDrawerModalView: View {
                     case .items: itemsBody
                     case .cargo: cargoBody
                     case .ship: shipBody
+                    case .empire: EmpireDrawerView(controller: controller, state: state)
                     case .menu: menuBody
                     }
                 }
@@ -46,6 +47,7 @@ public struct CaptainDrawerModalView: View {
         case .items: return "ITEMS & RELICS"
         case .cargo: return "CARGO HOLD"
         case .ship: return state.ship.name
+        case .empire: return "TRADE EMPIRE"
         case .menu: return "OPTIONS & LOGBOOK"
         }
     }
