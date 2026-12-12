@@ -133,7 +133,7 @@ Every mounted cannon occupies **5 cargo slots** (`1 Cannon = 5 Crates`) and incu
 ## Requirements & Quick Start
 
 - **macOS 14.0+** (Sonoma or newer — **Universal Binary** for Apple Silicon & Intel)
-- **Prebuilt Installer:** Grab the latest **`CorsairWinds-v0.10.0-macOS-universal.dmg`** directly from [**GitHub Releases**](https://github.com/z9Studio/corsair-winds/releases), or build from source with **Swift 6.0+**:
+- **Prebuilt Installer:** Grab the latest **`CorsairWinds-v1.0.0-macOS-universal.dmg`** directly from [**GitHub Releases**](https://github.com/z9Studio/corsair-winds/releases), or build from source with **Swift 6.0+**:
 
 ```bash
 # Clone the repository

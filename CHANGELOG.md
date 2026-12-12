@@ -8,13 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-### Planned for 1.0.0
+### Planned
 - Expanded custom ship figureheads, localized sea-weather shaders, and additional late-game legendary bounty contracts.
 - Optional Apple Developer ID notarization & Stapler pipeline when signing certificates are configured.
 
 ---
 
-## [0.10.0] - 2026-12-12 — *Trade Empire & Shattered Compass Update*
+## [1.0.0] - 2026-12-12 — *Trade Empire & Shattered Compass*
 
 ### Added
 - **Trade Empire Endgame (Free Trade):**
@@ -75,7 +75,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Automated CI/CD & Universal macOS Packaging:**
   - GitHub Actions `CI` workflow (`macos-15`, Swift 6 build, `verify_limits.sh`, and 22-test suite) and tag-driven `Release` workflow publishing Universal (`arm64` + `x86_64`) `.dmg`, `.zip`, and `SHA256SUMS.txt` artifacts.
 
-[Unreleased]: https://github.com/z9Studio/corsair-winds/compare/v0.10.0...HEAD
-[0.10.0]: https://github.com/z9Studio/corsair-winds/compare/v0.9.1...v0.10.0
+[Unreleased]: https://github.com/z9Studio/corsair-winds/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/z9Studio/corsair-winds/compare/v0.9.1...v1.0.0
 [0.9.1]: https://github.com/z9Studio/corsair-winds/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/z9Studio/corsair-winds/releases/tag/v0.9.0
